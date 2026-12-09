@@ -31,7 +31,7 @@ The database file is `data/votebox.db` (override with `DATABASE_PATH`). The sche
 | `src/lib/data.ts` | All queries: surveys, voting, results (counts only), voter status, allowlist |
 | `src/lib/survey-editor.ts` | Create/edit/delete surveys; structure locked once a survey has votes |
 | `src/lib/auth.ts` | Single admin password (scrypt hash in env) + HMAC-signed httpOnly cookie |
-| `src/lib/rate-limit.ts` | In-memory limit on *failed* attempts per IP (vote + login) |
+| `src/lib/rate-limit.ts` | In-memory limit on failed admin logins per IP (voting is deliberately not limited) |
 | `src/lib/routes.ts` | Every URL in one place (paths are in Spanish) |
 | `src/i18n/` | `es.ts`: all user-facing text; `index.ts`: `t`, locale `es-419`, number/percent formatting; `validation.ts`: Spanish browser-validation messages |
 | `src/app/encuesta/[slug]` | Voter page and server action |
@@ -95,14 +95,14 @@ server {
         proxy_set_header Host $host;                 # Server Actions compare Origin against Host
         proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Real-IP $remote_addr;     # used by the rate limiter
+        proxy_set_header X-Real-IP $remote_addr;     # used by the admin login limiter
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_buffering off;                         # Next streams Suspense content
     }
 }
 ```
 
-Run **one** `next start` process: the rate limiter is in memory, and SQLite expects a single writer.
+Run **one** `next start` process: the login limiter is in memory, and SQLite expects a single writer.
 
 ### Backups
 

@@ -72,7 +72,7 @@ One or two admins, so no users table: store a bcrypt hash in an env variable and
   The admin *can* see **who has voted** (a list of emails, without their choices).
   - Caveat: to allow deleting one person's vote, `answers` stays linked to `responses` in the DB.
     "Anonymous" therefore means the app never exposes per-voter choices, not that the DB can't show them.
-- **Anti-abuse:** an **email allowlist** provided by the admin, plus normalization (lowercase, trim) and a per-IP rate limit.
+- **Anti-abuse:** an **email allowlist** provided by the admin, plus normalization (lowercase, trim). **No rate limit on voting** (see below).
   Only allowlisted emails can vote. If someone votes using a colleague's email, the admin
   **deletes that person's response** (answers are removed with it), so the real person can vote.
 - **Re-voting:** no. A vote is final once submitted. A redo goes through the admin deleting the response.
@@ -98,8 +98,18 @@ mutations, plus one route handler for the polled results JSON.
 - SQLite through Node's built-in **`node:sqlite`** instead of `better-sqlite3`: no native build on Windows or Lightsail.
   Because it's synchronous, every read calls `await connection()` first so it runs per request, not at build time.
 - Admin auth: scrypt hash (`node:crypto`) instead of bcrypt, so no dependency. Same idea: hash in env, signed httpOnly cookie.
-- Rate limit counts **failed** attempts only, because the whole office likely shares one public IP.
+- Only admin login is rate-limited (5 failed attempts per IP per 15 min). Voting is not limited: see "Decisions after review".
 - Deploy: Nginx proxies *everything* to `next start` (not just `/api`). See the README.
+
+## Decisions after review (2026-12-09)
+These came up in a code review and were decided as intended behavior. Don't re-flag them as bugs.
+- **A rejected vote clears the form.** React resets the form after the action, even on an error
+  (not on the list, already voted). That's wanted.
+- **No rate limit on voting.** The office shares one public IP, so a per-IP limit would add up everyone's
+  mistakes and could block the whole room at an event. Someone guessing colleagues' emails to vote
+  as them is acceptable: if it's reported, the admin resets that person's vote and they vote again.
+- **The admin may see live totals**, even though, combined with the "who voted" list, they can reveal
+  how a person voted. Voters are still never shown anyone's choices.
 
 ## Language (decided 2026-12-09)
 The whole UI is in **Spanish**: neutral Latin American, informal "tú", locale `es-419` ("45%", one/other plurals).

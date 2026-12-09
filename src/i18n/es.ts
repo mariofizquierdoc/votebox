@@ -132,7 +132,6 @@ export const es = {
     notOnList: "Ese correo no está en la lista de votantes. Usa tu correo del trabajo.",
     answerAll: "Responde todas las preguntas.",
     alreadyVoted: "Este correo ya votó. Si no fuiste tú, pide al organizador que reinicie el voto.",
-    tooManyVoteAttempts: "Demasiados intentos fallidos. Vuelve a intentarlo en unos minutos.",
     tooManyLoginAttempts: "Demasiados intentos. Vuelve a intentarlo en 15 minutos.",
     wrongPassword: "Contraseña incorrecta.",
     apiNotFound: "No encontrado",
