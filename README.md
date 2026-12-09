@@ -27,12 +27,15 @@ The database file is `data/votebox.db` (override with `DATABASE_PATH`). The sche
 
 | Path | What |
 |---|---|
-| `src/lib/db.ts` | Connection, schema, transaction helper, email normalization |
+| `src/lib/db.ts` | Connection, schema, versioned migrations (`PRAGMA user_version`, applied on open), transaction helper, email normalization |
 | `src/lib/data.ts` | All queries: surveys, voting, results (counts only), voter status, allowlist |
 | `src/lib/survey-editor.ts` | Create/edit/delete surveys; structure locked once a survey has votes |
 | `src/lib/auth.ts` | Single admin password (scrypt hash in env) + HMAC-signed httpOnly cookie |
 | `src/lib/rate-limit.ts` | In-memory limit on failed admin logins per IP (voting is deliberately not limited) |
 | `src/lib/routes.ts` | Every URL in one place (paths are in Spanish) |
+| `src/themes/index.ts` | Theme registry: ids, names, picker swatches, which logo (color/white) |
+| `src/app/themes.css` | Each theme's colors and fonts as CSS variables under `[data-theme="…"]`, plus the card frame and background |
+| `src/app/encuesta/theme-frame.tsx` | Applies a survey's theme to the voting/results pages; MEDEC logo (isotype + wordmark, color or white) |
 | `src/i18n/` | `es.ts`: all user-facing text; `index.ts`: `t`, locale `es-419`, number/percent formatting; `validation.ts`: Spanish browser-validation messages |
 | `src/app/encuesta/[slug]` | Voter page: email card, then one card per question (auto-advance with a slide), then "¡Gracias por tu participación!". Server actions to check the email and submit the vote |
 | `src/app/encuesta/[slug]/resultados` | Public results, polling every 4 s |
@@ -40,6 +43,25 @@ The database file is `data/votebox.db` (override with `DATABASE_PATH`). The sche
 | `src/app/admin` | `acceso` (login), surveys list, `encuestas/nueva`, `encuestas/[id]` (status, results, who voted, reset vote), `encuestas/[id]/editar`, `votantes` (voter list) |
 | `src/app/not-found.tsx`, `error.tsx`, `global-error.tsx` | Spanish 404 and error pages |
 | `scripts/` | `seed.ts`, `hash-password.ts` (run directly with Node's type stripping) |
+
+## Themes
+
+Each survey has a theme, picked in the editor (can be changed at any time, even after votes). It styles the
+voting pages (email card, questions, thank-you, closed screen) and the public results page. The admin, login,
+home and 404 pages always use MEDEC (the `data-theme` on `<html>`).
+
+- **MEDEC** (default): white, navy, red; Montserrat, bold italic uppercase headings.
+- **Match Point Sunset**: dusk gradient, gold, Match Point green/lime; Cinzel headings, Great Vibes script.
+
+Components never name a theme: they use token utilities (`bg-vb-surface`, `text-vb-muted`, `bg-vb-primary`,
+`vb-heading`, ...) mapped in `globals.css`, whose values come from `themes.css`.
+
+**Add a theme:** one entry in `src/themes/index.ts` and one `[data-theme="<id>"]` block in `src/app/themes.css`
+(copy an existing one; every variable must be defined). No database change: the id is validated in code.
+
+**Logo:** the shield isotype is `public/isotipo.webp` (navy/red) followed by a "medec" text wordmark. On dark
+backgrounds (Sunset, the admin header) the same image is turned white with a CSS filter (`.vb-logo-white` in
+`themes.css`), so there is no second file to maintain.
 
 ## Deploy (AWS Lightsail, next to Sala Libre)
 

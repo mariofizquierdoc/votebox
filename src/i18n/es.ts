@@ -63,6 +63,7 @@ export const es = {
       empty: "Todavía no hay encuestas. Crea una con “Nueva encuesta”.",
     },
     survey: {
+      theme: "Tema:",
       votingLink: "Enlace para votar:",
       resultsLink: "Resultados:",
       openVoting: "Abrir votación",
@@ -99,6 +100,8 @@ export const es = {
       linkWarning: "Si lo cambias, dejarán de funcionar los enlaces que ya compartiste.",
       description: "Descripción (opcional)",
       descriptionPlaceholder: "Se muestra a los votantes debajo del título.",
+      theme: "Tema",
+      themeHint: "Cambia los colores y tipografías que ven los votantes y la página de resultados. Se puede cambiar en cualquier momento.",
       questions: "Preguntas",
       questionPlaceholder: "¿Quién toma más café?",
       deleteQuestion: "Eliminar pregunta",
@@ -147,6 +150,7 @@ export const es = {
       optionEmpty: (i: number) => `La pregunta ${i} tiene una opción vacía.`,
       tooFewOptions: (i: number) => `La pregunta ${i} necesita al menos dos opciones.`,
       duplicateOption: (i: number) => `La pregunta ${i} tiene la misma opción dos veces.`,
+      themeInvalid: "Elige un tema válido.",
       slugTaken: (slug: string) => `El enlace "${slug}" ya lo usa otra encuesta.`,
       changedElsewhere: "La encuesta cambió en otra pestaña o ventana. Recarga la página.",
       lockedQuestions:

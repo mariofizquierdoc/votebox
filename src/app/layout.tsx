@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Cinzel, Geist_Mono, Great_Vibes, Montserrat } from "next/font/google";
 import "./globals.css";
 import { HTML_LANG, t } from "@/i18n";
+import { DEFAULT_THEME } from "@/themes";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Body text in every theme; MEDEC headings use its 800 italic.
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  style: ["normal", "italic"],
 });
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+// Match Point Sunset: serif capitals for headings ("SUNSET") and a script ("Celebration") for the last word of
+// the survey title and the thank-you line.
+const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: ["500", "600", "700"] });
+const greatVibes = Great_Vibes({ variable: "--font-great-vibes", subsets: ["latin"], weight: "400" });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "votebox",
@@ -20,11 +24,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // The app default theme (admin, login, home, 404). Survey pages override it in their ThemeFrame.
     <html
       lang={HTML_LANG}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-theme={DEFAULT_THEME}
+      className={`${montserrat.variable} ${cinzel.variable} ${greatVibes.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>
   );
 }

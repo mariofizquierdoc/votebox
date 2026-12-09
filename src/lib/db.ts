@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS surveys (
   status         TEXT NOT NULL DEFAULT 'draft'
                  CHECK (status IN ('draft', 'open', 'closed', 'archived')),
   results_public INTEGER NOT NULL DEFAULT 0,
+  -- Visual theme id (src/themes/index.ts). Validated in code, so new themes need no migration.
+  theme          TEXT NOT NULL DEFAULT 'medec',
   created_at     TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -59,19 +61,55 @@ CREATE INDEX IF NOT EXISTS idx_options_question ON options(question_id, position
 CREATE INDEX IF NOT EXISTS idx_answers_option   ON answers(option_id);
 `;
 
+// Versioned migrations for databases created before a schema change (CREATE TABLE IF NOT EXISTS never
+// alters an existing table). MIGRATIONS[i] upgrades PRAGMA user_version i → i + 1. Each one must be
+// idempotent: on a fresh database SCHEMA already has the final shape.
+const MIGRATIONS: ((db: DatabaseSync) => void)[] = [
+  // 1: per-survey theme
+  (db) => {
+    if (!hasColumn(db, "surveys", "theme")) {
+      db.exec("ALTER TABLE surveys ADD COLUMN theme TEXT NOT NULL DEFAULT 'medec'");
+    }
+  },
+];
+export const SCHEMA_VERSION = MIGRATIONS.length;
+
+function hasColumn(db: DatabaseSync, table: string, column: string): boolean {
+  return db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === column);
+}
+
+function migrate(db: DatabaseSync): void {
+  let version = Number(db.prepare("PRAGMA user_version").get()?.user_version ?? 0);
+  while (version < MIGRATIONS.length) {
+    const next = version + 1;
+    tx(db, () => {
+      MIGRATIONS[version](db);
+      db.exec(`PRAGMA user_version = ${next}`);
+    });
+    version = next;
+  }
+}
+
 export function openDb(path = process.env.DATABASE_PATH ?? "data/votebox.db"): DatabaseSync {
   const file = resolve(/*turbopackIgnore: true*/ path);
   mkdirSync(dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
   db.exec(SCHEMA);
+  migrate(db);
   return db;
 }
 
-// One connection per process; survives dev hot reloads.
-const g = globalThis as unknown as { __voteboxDb?: DatabaseSync };
+// One connection per process; survives dev hot reloads. The connection may predate a code change
+// that added a migration (dev server kept running), so pending migrations are applied here too.
+const g = globalThis as unknown as { __voteboxDb?: DatabaseSync; __voteboxSchema?: number };
 export function getDb(): DatabaseSync {
-  return (g.__voteboxDb ??= openDb());
+  const db = (g.__voteboxDb ??= openDb());
+  if (g.__voteboxSchema !== SCHEMA_VERSION) {
+    migrate(db);
+    g.__voteboxSchema = SCHEMA_VERSION;
+  }
+  return db;
 }
 
 /** Runs fn inside a transaction. node:sqlite has no transaction helper. */

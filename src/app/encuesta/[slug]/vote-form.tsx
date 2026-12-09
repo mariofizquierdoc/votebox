@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type AnimationEvent, type FormEvent } from
 import type { Question } from "@/lib/data";
 import { t } from "@/i18n";
 import { fieldValidity } from "@/i18n/validation";
+import { SurveyTitle } from "../survey-title";
 import { checkEmailAction, submitVoteAction } from "./actions";
 
 // One card at a time: email card → one card per question → "¡Gracias por tu participación!".
@@ -101,7 +102,7 @@ export function VoteForm({
   if (phase === "done") {
     return (
       <div className="card-in-forward flex min-h-[60vh] items-center justify-center">
-        <p className="text-center text-3xl font-bold tracking-tight">{t.vote.thanks}</p>
+        <p className="vb-thanks text-center">{t.vote.thanks}</p>
       </div>
     );
   }
@@ -115,15 +116,16 @@ export function VoteForm({
     <div className="overflow-x-hidden">
       {index !== null && (
         <div className="mb-8">
-          <p className="truncate text-sm font-medium text-zinc-500">{title}</p>
+          <p className="truncate text-sm font-medium text-vb-muted">{title}</p>
           <div className="mt-3 flex items-center gap-3">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-200">
+            <div className="h-1.5 flex-1 rounded-full bg-vb-accent-track">
+              {/* vb-progress-fill: on Sunset a tennis ball rides (and rolls) on the tip; see themes.css. */}
               <div
-                className="h-full rounded-full bg-indigo-600 transition-[width] duration-500 ease-out"
-                style={{ width: `${((index + 1) / total) * 100}%` }}
+                className="vb-progress-fill relative h-full rounded-full bg-vb-accent transition-[width] duration-500 ease-out"
+                style={{ width: `${((index + 1) / total) * 100}%`, "--vb-progress": (index + 1) / total } as React.CSSProperties}
               />
             </div>
-            <span aria-hidden="true" className="text-sm tabular-nums text-zinc-500">
+            <span aria-hidden="true" className="text-sm tabular-nums text-vb-muted">
               {t.vote.progress(index + 1, total)}
             </span>
           </div>
@@ -136,9 +138,9 @@ export function VoteForm({
       <div key={String(step)} className={animation} onAnimationEnd={onAnimationEnd}>
         {question === null || index === null ? (
           <form onSubmit={start} className="space-y-6">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-              {description && <p className="mt-2 text-zinc-600">{description}</p>}
+            <div className="vb-intro">
+              <SurveyTitle title={title} className="text-3xl" />
+              {description && <p className="mt-3 text-vb-muted">{description}</p>}
             </div>
             <label className="block">
               <span className="font-medium">{t.vote.emailLabel}</span>
@@ -150,22 +152,22 @@ export function VoteForm({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 {...emailValidity}
-                className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-3 text-lg focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-vb-option-border bg-transparent px-3 py-3 text-lg text-vb-text focus:border-vb-primary focus:outline-none"
               />
-              <span className="mt-1 block text-sm text-zinc-500">{t.vote.emailHint}</span>
+              <span className="mt-1 block text-sm text-vb-muted">{t.vote.emailHint}</span>
             </label>
             {error && <ErrorBox message={error} />}
             <button
               type="submit"
               disabled={checking}
-              className="w-full rounded-xl bg-indigo-600 py-3 text-lg font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="vb-primary w-full rounded-xl py-3 text-lg font-semibold shadow-sm hover:brightness-110 disabled:opacity-60"
             >
               {checking ? t.vote.checking : t.vote.start}
             </button>
           </form>
         ) : (
           <div>
-            <h2 ref={headingRef} tabIndex={-1} id="question" className="text-2xl font-bold tracking-tight outline-none">
+            <h2 ref={headingRef} tabIndex={-1} id="question" className="vb-heading text-2xl outline-none">
               {question.text}
             </h2>
             <div role="radiogroup" aria-labelledby="question" className="mt-6 grid gap-3">
@@ -180,8 +182,8 @@ export function VoteForm({
                     onClick={() => choose(index, question.id, o.id)}
                     className={`w-full rounded-xl border-2 px-4 py-4 text-left text-lg font-medium transition-colors ${
                       selected
-                        ? "border-indigo-600 bg-indigo-600 text-white"
-                        : "border-zinc-200 hover:border-indigo-400 hover:bg-indigo-50"
+                        ? "vb-primary border-vb-primary"
+                        : "border-vb-option-border hover:border-vb-primary hover:bg-vb-option-hover"
                     }`}
                   >
                     {o.label}
@@ -190,14 +192,14 @@ export function VoteForm({
               })}
             </div>
 
-            {phase === "submitting" && <p className="mt-4 text-center text-zinc-500">{t.vote.submitting}</p>}
+            {phase === "submitting" && <p className="mt-4 text-center text-vb-muted">{t.vote.submitting}</p>}
             {error && (
               <div className="mt-4 space-y-3">
                 <ErrorBox message={error} />
                 <button
                   type="button"
                   onClick={() => void submit(answers)}
-                  className="w-full rounded-xl border-2 border-zinc-300 py-2.5 font-semibold hover:bg-zinc-50"
+                  className="w-full rounded-xl border-2 border-vb-option-border py-2.5 font-semibold hover:bg-vb-option-hover"
                 >
                   {t.vote.retry}
                 </button>
@@ -208,7 +210,7 @@ export function VoteForm({
               <button
                 type="button"
                 onClick={() => phase === "idle" && goTo(index - 1, "back")}
-                className={`mt-6 text-sm text-zinc-500 hover:text-zinc-900 ${phase === "idle" ? "" : "invisible"}`}
+                className={`mt-6 text-sm text-vb-muted hover:text-vb-text ${phase === "idle" ? "" : "invisible"}`}
               >
                 {t.vote.back}
               </button>
@@ -222,7 +224,7 @@ export function VoteForm({
 
 function ErrorBox({ message }: { message: string }) {
   return (
-    <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-red-700">
+    <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-800">
       {message}
     </p>
   );

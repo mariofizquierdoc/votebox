@@ -9,8 +9,8 @@ import { t } from "@/i18n";
 export default function EditSurveyPage({ params }: PageProps<"/admin/encuestas/[id]/editar">) {
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold">{t.admin.editor.editTitle}</h1>
-      <Suspense fallback={<p className="text-zinc-500">{t.common.loading}</p>}>
+      <h1 className="mb-6 text-2xl font-bold text-vb-heading">{t.admin.editor.editTitle}</h1>
+      <Suspense fallback={<p className="text-vb-muted">{t.common.loading}</p>}>
         <EditSurvey params={params} />
       </Suspense>
     </>
