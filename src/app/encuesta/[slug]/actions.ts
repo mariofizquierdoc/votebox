@@ -1,19 +1,25 @@
 "use server";
 
-import { submitVote } from "@/lib/data";
-
-export type VoteState = { status: "idle" } | { status: "error"; error: string } | { status: "done" };
+import { checkVoter, submitVote, type VoteResult } from "@/lib/data";
 
 // No rate limit on voting, on purpose: the office shares one public IP, so a limit would add up
 // everyone's mistakes and could block the whole room. If someone votes with a colleague's email,
 // the admin resets that vote (see PROJECT_CONTEXT.md, "Decisions after review").
-export async function vote(_prev: VoteState, formData: FormData): Promise<VoteState> {
-  const picks = new Map<number, number>();
-  for (const [name, value] of formData) {
-    if (name.startsWith("q_")) picks.set(Number(name.slice(2)), Number(value));
-  }
 
-  const result = submitVote(String(formData.get("slug") ?? ""), String(formData.get("email") ?? ""), picks);
-  if (!result.ok) return { status: "error", error: result.error };
-  return { status: "done" };
+/** Email card: is this person allowed to vote (open survey, on the voter list, not voted yet)? */
+export async function checkEmailAction(slug: string, email: string): Promise<VoteResult> {
+  return checkVoter(String(slug), String(email));
+}
+
+/** Last card: records the vote. `answers` is [questionId, optionId] pairs. Everything is re-validated. */
+export async function submitVoteAction(
+  slug: string,
+  email: string,
+  answers: [number, number][],
+): Promise<VoteResult> {
+  const picks = new Map<number, number>();
+  for (const pair of Array.isArray(answers) ? answers : []) {
+    if (Array.isArray(pair)) picks.set(Number(pair[0]), Number(pair[1]));
+  }
+  return submitVote(String(slug), String(email), picks);
 }

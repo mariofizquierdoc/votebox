@@ -22,12 +22,15 @@ export const es = {
   vote: {
     emailLabel: "Tu correo del trabajo",
     emailHint: "Solo lo usamos para que cada persona vote una vez. Nadie ve lo que elegiste.",
-    submit: "Enviar voto",
+    start: "Comenzar",
+    checking: "Comprobando…",
+    progress: (i: number, n: number) => `${i} de ${n}`,
+    progressLabel: (i: number, n: number) => `Pregunta ${i} de ${n}`,
+    back: "← Anterior",
     submitting: "Enviando…",
-    thanksTitle: "¡Gracias, tu voto quedó registrado! 🎉",
-    thanksBody: "El organizador revelará los resultados.",
+    retry: "Reintentar",
+    thanks: "¡Gracias por tu participación!",
     closed: "La votación está cerrada.",
-    seeResults: "Ver los resultados →",
   },
 
   results: {
@@ -135,6 +138,7 @@ export const es = {
     tooManyLoginAttempts: "Demasiados intentos. Vuelve a intentarlo en 15 minutos.",
     wrongPassword: "Contraseña incorrecta.",
     apiNotFound: "No encontrado",
+    network: "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.",
     editor: {
       titleRequired: "La encuesta necesita un título.",
       slugInvalid: "El enlace solo puede tener letras minúsculas, números y guiones.",
@@ -156,7 +160,6 @@ export const es = {
   validation: {
     emailMissing: "Escribe tu correo del trabajo.",
     emailInvalid: "Escribe un correo válido, por ejemplo ana@empresa.com.",
-    chooseOption: "Elige una opción.",
     passwordMissing: "Escribe la contraseña.",
     votersMissing: "Pega al menos un correo.",
   },

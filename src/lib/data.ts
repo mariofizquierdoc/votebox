@@ -120,12 +120,10 @@ export type VoteResult =
   | { ok: true }
   | { ok: false; error: string };
 
-export function submitVote(
-  slug: string,
-  rawEmail: string,
-  picks: Map<number, number>, // questionId -> optionId
-): VoteResult {
-  const db = getDb();
+type Eligibility = { ok: true; surveyId: number; email: string } | { ok: false; error: string };
+
+/** Can this email vote in this survey right now? Shared by the email step and the final submit. */
+function eligibility(db: ReturnType<typeof getDb>, slug: string, rawEmail: string): Eligibility {
   const email = normalizeEmail(rawEmail);
   if (!email) return { ok: false, error: t.errors.enterEmail };
 
@@ -137,6 +135,27 @@ export function submitVote(
   if (!db.prepare("SELECT 1 FROM voters WHERE email = ?").get(email)) {
     return { ok: false, error: t.errors.notOnList };
   }
+  if (db.prepare("SELECT 1 FROM responses WHERE survey_id = ? AND email = ?").get(surveyId, email)) {
+    return { ok: false, error: t.errors.alreadyVoted };
+  }
+  return { ok: true, surveyId, email };
+}
+
+/** Email step of the voting flow: checked before any question is shown. */
+export function checkVoter(slug: string, rawEmail: string): VoteResult {
+  const result = eligibility(getDb(), slug, rawEmail);
+  return result.ok ? { ok: true } : result;
+}
+
+export function submitVote(
+  slug: string,
+  rawEmail: string,
+  picks: Map<number, number>, // questionId -> optionId
+): VoteResult {
+  const db = getDb();
+  const eligible = eligibility(db, slug, rawEmail);
+  if (!eligible.ok) return eligible;
+  const { surveyId, email } = eligible;
 
   // Every question must be answered with one of its own options.
   const valid = db

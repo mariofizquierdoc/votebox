@@ -1,85 +1,229 @@
 "use client";
 
-import { useActionState } from "react";
+import { useEffect, useRef, useState, type AnimationEvent, type FormEvent } from "react";
 import type { Question } from "@/lib/data";
 import { t } from "@/i18n";
-import { fieldValidity, radioValidity } from "@/i18n/validation";
-import { vote, type VoteState } from "./actions";
+import { fieldValidity } from "@/i18n/validation";
+import { checkEmailAction, submitVoteAction } from "./actions";
+
+// One card at a time: email card → one card per question → "¡Gracias por tu participación!".
+// Tapping an option slides to the next question; tapping one on the last question records the vote.
+// Voters are never shown results or links afterwards.
 
 const emailValidity = fieldValidity({
   valueMissing: t.validation.emailMissing,
   typeMismatch: t.validation.emailInvalid,
 });
-const optionValidity = radioValidity(t.validation.chooseOption);
 
-export function VoteForm({ slug, questions }: { slug: string; questions: Question[] }) {
-  const [state, formAction, pending] = useActionState<VoteState, FormData>(vote, { status: "idle" });
+type Step = "email" | number; // number = question index
+type Phase = "idle" | "leaving" | "submitting" | "done";
+type Direction = "forward" | "back";
 
-  if (state.status === "done") {
+export function VoteForm({
+  slug,
+  title,
+  description,
+  questions,
+}: {
+  slug: string;
+  title: string;
+  description: string | null;
+  questions: Question[];
+}) {
+  const [step, setStep] = useState<Step>("email");
+  const [email, setEmail] = useState("");
+  const [answers, setAnswers] = useState<Map<number, number>>(() => new Map());
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [direction, setDirection] = useState<Direction>("forward");
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const nextStep = useRef<Step>("email"); // where to go once the leaving animation ends
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // Move keyboard/screen-reader focus to each new question.
+  useEffect(() => {
+    if (step !== "email") headingRef.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  function goTo(target: Step, dir: Direction) {
+    nextStep.current = target;
+    setDirection(dir);
+    setError(null);
+    setPhase("leaving"); // the card plays its exit animation; onAnimationEnd switches the step
+  }
+
+  function onAnimationEnd(e: AnimationEvent<HTMLDivElement>) {
+    if (e.target !== e.currentTarget || phase !== "leaving") return;
+    setStep(nextStep.current);
+    setPhase("idle");
+  }
+
+  async function start(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (checking || phase !== "idle") return;
+    setChecking(true);
+    setError(null);
+    try {
+      const result = await checkEmailAction(slug, email);
+      if (result.ok) goTo(0, "forward");
+      else setError(result.error);
+    } catch {
+      setError(t.errors.network);
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  async function submit(all: Map<number, number>) {
+    setPhase("submitting");
+    setError(null);
+    try {
+      const result = await submitVoteAction(slug, email, [...all.entries()]);
+      if (result.ok) {
+        setPhase("done");
+        return;
+      }
+      setError(result.error);
+    } catch {
+      setError(t.errors.network);
+    }
+    setPhase("idle"); // stays on the last card; "Reintentar" or another tap resubmits
+  }
+
+  function choose(index: number, questionId: number, optionId: number) {
+    if (phase !== "idle") return; // ignore taps mid-animation or mid-submit (no double taps)
+    const updated = new Map(answers).set(questionId, optionId);
+    setAnswers(updated);
+    if (index === questions.length - 1) void submit(updated);
+    else goTo(index + 1, "forward");
+  }
+
+  if (phase === "done") {
     return (
-      <div className="mt-8 rounded-2xl bg-emerald-50 p-6 text-emerald-900">
-        <p className="text-xl font-semibold">{t.vote.thanksTitle}</p>
-        <p className="mt-1">{t.vote.thanksBody}</p>
+      <div className="card-in-forward flex min-h-[60vh] items-center justify-center">
+        <p className="text-center text-3xl font-bold tracking-tight">{t.vote.thanks}</p>
       </div>
     );
   }
 
+  const index = typeof step === "number" ? step : null;
+  const question = index === null ? null : questions[index];
+  const total = questions.length;
+  const animation = phase === "leaving" ? `card-out-${direction}` : `card-in-${direction}`;
+
   return (
-    <form action={formAction} className="mt-8 space-y-8">
-      <input type="hidden" name="slug" value={slug} />
-
-      <label className="block">
-        <span className="font-medium">{t.vote.emailLabel}</span>
-        <input
-          type="email"
-          name="email"
-          required
-          autoComplete="email"
-          {...emailValidity}
-          className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 focus:border-indigo-500 focus:outline-none"
-        />
-        <span className="mt-1 block text-sm text-zinc-500">{t.vote.emailHint}</span>
-      </label>
-
-      {questions.map((q, i) => (
-        <fieldset key={q.id} className="rounded-2xl border border-zinc-200 p-5">
-          <legend className="px-1 text-lg font-semibold">
-            {i + 1}. {q.text}
-          </legend>
-          <div className="mt-2 grid gap-2">
-            {q.options.map((o) => (
-              <label
-                key={o.id}
-                className="flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-200 px-3 py-2 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50"
-              >
-                <input
-                  type="radio"
-                  name={`q_${q.id}`}
-                  value={o.id}
-                  required
-                  {...optionValidity}
-                  className="accent-indigo-600"
-                />
-                {o.label}
-              </label>
-            ))}
+    <div className="overflow-x-hidden">
+      {index !== null && (
+        <div className="mb-8">
+          <p className="truncate text-sm font-medium text-zinc-500">{title}</p>
+          <div className="mt-3 flex items-center gap-3">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-200">
+              <div
+                className="h-full rounded-full bg-indigo-600 transition-[width] duration-500 ease-out"
+                style={{ width: `${((index + 1) / total) * 100}%` }}
+              />
+            </div>
+            <span aria-hidden="true" className="text-sm tabular-nums text-zinc-500">
+              {t.vote.progress(index + 1, total)}
+            </span>
           </div>
-        </fieldset>
-      ))}
-
-      {state.status === "error" && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-red-700">
-          {state.error}
-        </p>
+          <p className="sr-only" aria-live="polite">
+            {t.vote.progressLabel(index + 1, total)}
+          </p>
+        </div>
       )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-xl bg-indigo-600 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-      >
-        {pending ? t.vote.submitting : t.vote.submit}
-      </button>
-    </form>
+      <div key={String(step)} className={animation} onAnimationEnd={onAnimationEnd}>
+        {question === null || index === null ? (
+          <form onSubmit={start} className="space-y-6">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+              {description && <p className="mt-2 text-zinc-600">{description}</p>}
+            </div>
+            <label className="block">
+              <span className="font-medium">{t.vote.emailLabel}</span>
+              <input
+                type="email"
+                name="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                {...emailValidity}
+                className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-3 text-lg focus:border-indigo-500 focus:outline-none"
+              />
+              <span className="mt-1 block text-sm text-zinc-500">{t.vote.emailHint}</span>
+            </label>
+            {error && <ErrorBox message={error} />}
+            <button
+              type="submit"
+              disabled={checking}
+              className="w-full rounded-xl bg-indigo-600 py-3 text-lg font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            >
+              {checking ? t.vote.checking : t.vote.start}
+            </button>
+          </form>
+        ) : (
+          <div>
+            <h2 ref={headingRef} tabIndex={-1} id="question" className="text-2xl font-bold tracking-tight outline-none">
+              {question.text}
+            </h2>
+            <div role="radiogroup" aria-labelledby="question" className="mt-6 grid gap-3">
+              {question.options.map((o) => {
+                const selected = answers.get(question.id) === o.id;
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => choose(index, question.id, o.id)}
+                    className={`w-full rounded-xl border-2 px-4 py-4 text-left text-lg font-medium transition-colors ${
+                      selected
+                        ? "border-indigo-600 bg-indigo-600 text-white"
+                        : "border-zinc-200 hover:border-indigo-400 hover:bg-indigo-50"
+                    }`}
+                  >
+                    {o.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {phase === "submitting" && <p className="mt-4 text-center text-zinc-500">{t.vote.submitting}</p>}
+            {error && (
+              <div className="mt-4 space-y-3">
+                <ErrorBox message={error} />
+                <button
+                  type="button"
+                  onClick={() => void submit(answers)}
+                  className="w-full rounded-xl border-2 border-zinc-300 py-2.5 font-semibold hover:bg-zinc-50"
+                >
+                  {t.vote.retry}
+                </button>
+              </div>
+            )}
+
+            {index > 0 && (
+              <button
+                type="button"
+                onClick={() => phase === "idle" && goTo(index - 1, "back")}
+                className={`mt-6 text-sm text-zinc-500 hover:text-zinc-900 ${phase === "idle" ? "" : "invisible"}`}
+              >
+                {t.vote.back}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ErrorBox({ message }: { message: string }) {
+  return (
+    <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-red-700">
+      {message}
+    </p>
   );
 }

@@ -29,7 +29,7 @@ Something similar to Jotform, but focused on fun multiple-choice votes:
 ## Proposed design (from the discussion, not final)
 
 ### Screens
-1. **Voter page** `/encuesta/:slug`: email field, then the questions (single page or card-by-card), submit, then a thank-you message.
+1. **Voter page** `/encuesta/:slug`: one card at a time (see "Voting flow" below).
 2. **Admin** (login): create surveys, questions and options; open/close a survey; see totals, percentages and the response count.
 3. **Public results** `/encuesta/:slug/resultados`: animated horizontal bars racing to their final values,
    a highlighted winner per question, and a full-screen "presentation mode" that steps through the
@@ -111,6 +111,18 @@ These came up in a code review and were decided as intended behavior. Don't re-f
 - **The admin may see live totals**, even though, combined with the "who voted" list, they can reveal
   how a person voted. Voters are still never shown anyone's choices.
 
+## Voting flow (decided 2026-12-09)
+One card at a time, built for phones:
+1. **Email card** with "Comenzar". The email is checked on the server right away (survey open, on the voter list,
+   hasn't voted). Errors show on that card and the email stays filled in.
+2. **One card per question**, with "2 de 5" and a progress bar. Tapping an option slides to the next question
+   (CSS animation; reduced motion respected). "← Anterior" goes back to fix a mis-tap.
+3. Tapping an option on the **last question** submits everything (re-validated on the server) and shows
+   **only "¡Gracias por tu participación!"**: no links and no results.
+- Voters never get a path to results. The closed-survey page says only "La votación está cerrada." Results are
+  for the admin and for the public URL the admin enables and shares.
+- Nothing is saved until the last tap; reloading mid-way starts over. Voting needs JavaScript.
+
 ## Language (decided 2026-12-09)
 The whole UI is in **Spanish**: neutral Latin American, informal "tú", locale `es-419` ("45%", one/other plurals).
 - All text lives in one typed dictionary, `src/i18n/es.ts`, used as `t.<section>.<key>`. Spanish only, no switcher;
@@ -130,5 +142,4 @@ the voter list as options (this covers the reusable option list idea).
 
 ## Next steps
 1. Presentation mode for results (full screen, one question at a time, racing bars, winner reveal).
-2. Optional: card-by-card voting on mobile.
-3. Deploy to Lightsail.
+2. Deploy to Lightsail.
