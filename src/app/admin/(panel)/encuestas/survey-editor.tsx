@@ -3,6 +3,10 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import type { SurveyDraft } from "@/lib/survey-editor";
+import { routes } from "@/lib/routes";
+import { t } from "@/i18n";
+
+const m = t.admin.editor;
 import { saveSurveyAction } from "../../actions";
 
 // Local editing state: every row gets a client-only key so React keeps inputs stable while reordering.
@@ -95,18 +99,17 @@ export function SurveyEditor({
     <div className="space-y-8">
       {locked && (
         <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          This survey already has votes, so questions and options can&apos;t be added or removed (that would
-          break the results). You can still fix wording and change the order.
+          {m.lockedBanner}
         </p>
       )}
 
       <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5">
         <label className="block">
-          <span className="text-sm font-medium">Title</span>
+          <span className="text-sm font-medium">{m.title}</span>
           <input
             className={input}
             value={title}
-            placeholder="Office Awards 2026"
+            placeholder={m.titlePlaceholder}
             onChange={(e) => {
               setTitle(e.target.value);
               if (!slugTouched) setSlug(slugify(e.target.value));
@@ -114,13 +117,13 @@ export function SurveyEditor({
           />
         </label>
         <label className="block">
-          <span className="text-sm font-medium">Link</span>
+          <span className="text-sm font-medium">{m.link}</span>
           <div className="flex items-center gap-1">
-            <span className="text-zinc-500">/s/</span>
+            <span className="text-zinc-500">{routes.vote("")}</span>
             <input
               className={input}
               value={slug}
-              placeholder="office-awards"
+              placeholder={m.slugPlaceholder}
               onChange={(e) => {
                 setSlugTouched(true);
                 setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"));
@@ -129,24 +132,24 @@ export function SurveyEditor({
           </div>
           {surveyId !== null && (
             <span className="mt-1 block text-xs text-zinc-500">
-              Changing it breaks links you&apos;ve already shared.
+              {m.linkWarning}
             </span>
           )}
         </label>
         <label className="block">
-          <span className="text-sm font-medium">Description (optional)</span>
+          <span className="text-sm font-medium">{m.description}</span>
           <textarea
             className={input}
             rows={2}
             value={description}
-            placeholder="Shown to voters under the title."
+            placeholder={m.descriptionPlaceholder}
             onChange={(e) => setDescription(e.target.value)}
           />
         </label>
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Questions</h2>
+        <h2 className="text-lg font-semibold">{m.questions}</h2>
         {questions.map((q, qi) => (
           <div key={q.key} className="rounded-2xl border border-zinc-200 bg-white p-5">
             <div className="flex items-center gap-2">
@@ -154,14 +157,14 @@ export function SurveyEditor({
               <input
                 className={input}
                 value={q.text}
-                placeholder="Who is the biggest coffee drinker?"
+                placeholder={m.questionPlaceholder}
                 onChange={(e) => updateQuestion(qi, (x) => ({ ...x, text: e.target.value }))}
               />
-              <button type="button" className={small} disabled={qi === 0} title="Move up"
+              <button type="button" className={small} disabled={qi === 0} title={t.common.moveUp}
                 onClick={() => setQuestions((qs) => move(qs, qi, qi - 1))}>↑</button>
-              <button type="button" className={small} disabled={qi === questions.length - 1} title="Move down"
+              <button type="button" className={small} disabled={qi === questions.length - 1} title={t.common.moveDown}
                 onClick={() => setQuestions((qs) => move(qs, qi, qi + 1))}>↓</button>
-              <button type="button" className={small} disabled={locked || questions.length === 1} title="Delete question"
+              <button type="button" className={small} disabled={locked || questions.length === 1} title={m.deleteQuestion}
                 onClick={() => setQuestions((qs) => qs.filter((_, i) => i !== qi))}>✕</button>
             </div>
 
@@ -172,7 +175,7 @@ export function SurveyEditor({
                   <input
                     className={`${input} py-1.5`}
                     value={o.label}
-                    placeholder={`Option ${oi + 1}`}
+                    placeholder={m.optionPlaceholder(oi + 1)}
                     onChange={(e) =>
                       updateQuestion(qi, (x) => ({
                         ...x,
@@ -180,11 +183,11 @@ export function SurveyEditor({
                       }))
                     }
                   />
-                  <button type="button" className={small} disabled={oi === 0} title="Move up"
+                  <button type="button" className={small} disabled={oi === 0} title={t.common.moveUp}
                     onClick={() => updateQuestion(qi, (x) => ({ ...x, options: move(x.options, oi, oi - 1) }))}>↑</button>
-                  <button type="button" className={small} disabled={oi === q.options.length - 1} title="Move down"
+                  <button type="button" className={small} disabled={oi === q.options.length - 1} title={t.common.moveDown}
                     onClick={() => updateQuestion(qi, (x) => ({ ...x, options: move(x.options, oi, oi + 1) }))}>↓</button>
-                  <button type="button" className={small} disabled={locked || q.options.length <= 2} title="Delete option"
+                  <button type="button" className={small} disabled={locked || q.options.length <= 2} title={m.deleteOption}
                     onClick={() => updateQuestion(qi, (x) => ({ ...x, options: x.options.filter((_, j) => j !== oi) }))}>✕</button>
                 </li>
               ))}
@@ -194,10 +197,10 @@ export function SurveyEditor({
               <div className="mt-3 flex flex-wrap gap-1 pl-6">
                 <button type="button" className={small}
                   onClick={() => updateQuestion(qi, (x) => ({ ...x, options: [...x.options, { key: newKey(), label: "" }] }))}>
-                  + Add option
+                  {m.addOption}
                 </button>
                 {people.length > 0 && (
-                  <button type="button" className={small} title="Use the names from the voter list as options"
+                  <button type="button" className={small} title={m.fillPeopleHint}
                     onClick={() =>
                       updateQuestion(qi, (x) => {
                         const kept = x.options.filter((o) => o.label.trim());
@@ -206,7 +209,7 @@ export function SurveyEditor({
                         return { ...x, options: [...kept, ...added] };
                       })
                     }>
-                    Fill with people ({people.length})
+                    {m.fillPeople(people.length)}
                   </button>
                 )}
                 {qi > 0 && (
@@ -217,7 +220,7 @@ export function SurveyEditor({
                         options: questions[qi - 1].options.map((o) => ({ key: newKey(), label: o.label })),
                       }))
                     }>
-                    Same options as previous question
+                    {m.sameOptions}
                   </button>
                 )}
               </div>
@@ -234,7 +237,7 @@ export function SurveyEditor({
               setQuestions((qs) => [...qs, blankQuestion(qs.at(-1)?.options.map((o) => o.label) ?? ["", ""])])
             }
           >
-            + Add question
+            {m.addQuestion}
           </button>
         )}
       </section>
@@ -252,10 +255,13 @@ export function SurveyEditor({
           disabled={pending}
           className="rounded-xl bg-indigo-600 px-6 py-2.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
         >
-          {pending ? "Saving…" : surveyId === null ? "Create survey" : "Save changes"}
+          {pending ? m.saving : surveyId === null ? m.create : m.save}
         </button>
-        <Link href={surveyId === null ? "/admin" : `/admin/surveys/${surveyId}`} className="text-sm text-zinc-500 hover:underline">
-          Cancel
+        <Link
+          href={surveyId === null ? routes.admin.home : routes.admin.survey(surveyId)}
+          className="text-sm text-zinc-500 hover:underline"
+        >
+          {t.common.cancel}
         </Link>
       </div>
     </div>

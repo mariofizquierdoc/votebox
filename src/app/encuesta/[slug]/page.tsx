@@ -1,19 +1,21 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getQuestions, getSurveyBySlug } from "@/lib/data";
+import { routes } from "@/lib/routes";
+import { t } from "@/i18n";
 import { VoteForm } from "./vote-form";
 
-export default function SurveyPage({ params }: PageProps<"/s/[slug]">) {
+export default function SurveyPage({ params }: PageProps<"/encuesta/[slug]">) {
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-12">
-      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-zinc-500">{t.common.loading}</p>}>
         <Survey params={params} />
       </Suspense>
     </main>
   );
 }
 
-async function Survey({ params }: { params: PageProps<"/s/[slug]">["params"] }) {
+async function Survey({ params }: { params: PageProps<"/encuesta/[slug]">["params"] }) {
   const { slug } = await params;
   const survey = await getSurveyBySlug(slug);
   if (!survey || survey.status === "draft" || survey.status === "archived") notFound();
@@ -21,10 +23,10 @@ async function Survey({ params }: { params: PageProps<"/s/[slug]">["params"] }) 
   if (survey.status === "closed") {
     return (
       <Header title={survey.title}>
-        <p className="mt-4 text-zinc-600">Voting is closed.</p>
+        <p className="mt-4 text-zinc-600">{t.vote.closed}</p>
         {survey.resultsPublic && (
-          <a className="mt-4 inline-block font-medium text-indigo-600 underline" href={`/s/${slug}/results`}>
-            See the results →
+          <a className="mt-4 inline-block font-medium text-indigo-600 underline" href={routes.results(slug)}>
+            {t.vote.seeResults}
           </a>
         )}
       </Header>

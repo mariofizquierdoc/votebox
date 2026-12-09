@@ -3,6 +3,7 @@ import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { routes } from "./routes";
 
 // Single shared admin password: ADMIN_PASSWORD_HASH = "scrypt:<saltHex>:<hashHex>"
 // (generate with `npm run hash-password -- <password>`). SESSION_SECRET signs the cookie.
@@ -64,5 +65,5 @@ export async function isAdmin(): Promise<boolean> {
 
 /** Call at the top of every admin page and server action. */
 export async function requireAdmin(): Promise<void> {
-  if (!(await isAdmin())) redirect("/admin/login");
+  if (!(await isAdmin())) redirect(routes.admin.login);
 }

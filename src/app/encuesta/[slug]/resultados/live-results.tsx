@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { Results } from "@/lib/data";
+import { routes } from "@/lib/routes";
+import { formatNumber, formatPercent, t } from "@/i18n";
 
 const POLL_MS = 4000;
 
@@ -13,7 +15,7 @@ export function LiveResults({ slug, title, initial }: { slug: string; title: str
   useEffect(() => {
     const raf = requestAnimationFrame(() => setMounted(true));
     const timer = setInterval(async () => {
-      const res = await fetch(`/api/surveys/${slug}/results`, { cache: "no-store" });
+      const res = await fetch(routes.api.results(slug), { cache: "no-store" });
       if (res.ok) setResults(await res.json());
     }, POLL_MS);
     return () => {
@@ -26,7 +28,7 @@ export function LiveResults({ slug, title, initial }: { slug: string; title: str
     <div className="mx-auto max-w-3xl px-6 py-12">
       <h1 className="text-4xl font-black tracking-tight">{title}</h1>
       <p className="mt-2 text-zinc-400">
-        {results.totalResponses} {results.totalResponses === 1 ? "vote" : "votes"} · updates live
+        {t.results.votes(results.totalResponses)} · {t.results.live}
       </p>
 
       <div className="mt-10 space-y-12">
@@ -37,7 +39,8 @@ export function LiveResults({ slug, title, initial }: { slug: string; title: str
               <h2 className="text-2xl font-bold">{q.text}</h2>
               <ul className="mt-4 space-y-3">
                 {q.options.map((o) => {
-                  const pct = results.totalResponses ? (o.votes / results.totalResponses) * 100 : 0;
+                  const ratio = results.totalResponses ? o.votes / results.totalResponses : 0;
+                  const pct = ratio * 100;
                   const winner = max > 0 && o.votes === max;
                   return (
                     <li key={o.id}>
@@ -47,7 +50,7 @@ export function LiveResults({ slug, title, initial }: { slug: string; title: str
                           {o.label}
                         </span>
                         <span className="tabular-nums text-zinc-400">
-                          {o.votes} · {pct.toFixed(0)}%
+                          {formatNumber(o.votes)} · {formatPercent(ratio)}
                         </span>
                       </div>
                       <div className="h-4 overflow-hidden rounded-full bg-zinc-800">

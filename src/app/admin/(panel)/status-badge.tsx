@@ -1,4 +1,5 @@
 import type { SurveyStatus } from "@/lib/data";
+import { t } from "@/i18n";
 
 const STYLES: Record<SurveyStatus, string> = {
   draft: "bg-zinc-100 text-zinc-700",
@@ -8,5 +9,5 @@ const STYLES: Record<SurveyStatus, string> = {
 };
 
 export function StatusBadge({ status }: { status: SurveyStatus }) {
-  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STYLES[status]}`}>{status}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STYLES[status]}`}>{t.status[status]}</span>;
 }

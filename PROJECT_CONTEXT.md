@@ -29,9 +29,9 @@ Something similar to Jotform, but focused on fun multiple-choice votes:
 ## Proposed design (from the discussion, not final)
 
 ### Screens
-1. **Voter page** `/s/:slug`: email field, then the questions (single page or card-by-card), submit, then a thank-you message.
+1. **Voter page** `/encuesta/:slug`: email field, then the questions (single page or card-by-card), submit, then a thank-you message.
 2. **Admin** (login): create surveys, questions and options; open/close a survey; see totals, percentages and the response count.
-3. **Public results** `/s/:slug/results`: animated horizontal bars racing to their final values,
+3. **Public results** `/encuesta/:slug/resultados`: animated horizontal bars racing to their final values,
    a highlighted winner per question, and a full-screen "presentation mode" that steps through the
    questions one by one (for a TV or projector). Only visible once the admin sets `results_public`.
    Polling every few seconds is enough for live updates (no websockets).
@@ -77,7 +77,7 @@ One or two admins, so no users table: store a bcrypt hash in an env variable and
   **deletes that person's response** (answers are removed with it), so the real person can vote.
 - **Re-voting:** no. A vote is final once submitted. A redo goes through the admin deleting the response.
 - **Self-votes:** allowed. Options stay plain text, not linked to people.
-- **Reveal:** both. A shareable results page (`/s/:slug/results`) plus a full-screen presentation mode
+- **Reveal:** both. A shareable results page (`/encuesta/:slug/resultados`) plus a full-screen presentation mode
   for a TV or projector, with polling for live updates.
 
 ### Schema changes implied by the decisions
@@ -100,6 +100,15 @@ mutations, plus one route handler for the polled results JSON.
 - Admin auth: scrypt hash (`node:crypto`) instead of bcrypt, so no dependency. Same idea: hash in env, signed httpOnly cookie.
 - Rate limit counts **failed** attempts only, because the whole office likely shares one public IP.
 - Deploy: Nginx proxies *everything* to `next start` (not just `/api`). See the README.
+
+## Language (decided 2026-12-09)
+The whole UI is in **Spanish**: neutral Latin American, informal "tú", locale `es-419` ("45%", one/other plurals).
+- All text lives in one typed dictionary, `src/i18n/es.ts`, used as `t.<section>.<key>`. Spanish only, no switcher;
+  a future language would be another file of type `Messages`.
+- URLs are Spanish: `/encuesta/:slug`, `/encuesta/:slug/resultados`, `/admin/acceso`, `/admin/encuestas/nueva`,
+  `/admin/encuestas/:id`, `/admin/encuestas/:id/editar`, `/admin/votantes`. Every path comes from `src/lib/routes.ts`.
+- Browser validation bubbles, the 404 and the error pages are Spanish too. DB values (statuses) stay English.
+- Code, comments, docs, commit messages and script output stay in English. The seed data is in Spanish.
 
 ## Status (2026-12-09)
 Built and tested end to end against a production build: voting (allowlist, normalization, one vote,

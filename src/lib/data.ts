@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { getDb, normalizeEmail, tx } from "./db";
+import { t } from "@/i18n";
 
 // node:sqlite is synchronous: every read awaits connection() first so it runs per request,
 // not once at build time (see Next docs: functions/connection "Synchronous database drivers").
@@ -126,15 +127,15 @@ export function submitVote(
 ): VoteResult {
   const db = getDb();
   const email = normalizeEmail(rawEmail);
-  if (!email) return { ok: false, error: "Enter your email." };
+  if (!email) return { ok: false, error: t.errors.enterEmail };
 
   const survey = db.prepare("SELECT id, status FROM surveys WHERE slug = ?").get(slug);
-  if (!survey) return { ok: false, error: "Survey not found." };
-  if (survey.status !== "open") return { ok: false, error: "This survey is not open for voting." };
+  if (!survey) return { ok: false, error: t.errors.surveyNotFound };
+  if (survey.status !== "open") return { ok: false, error: t.errors.surveyNotOpen };
   const surveyId = Number(survey.id);
 
   if (!db.prepare("SELECT 1 FROM voters WHERE email = ?").get(email)) {
-    return { ok: false, error: "That email is not on the voter list. Use your work email." };
+    return { ok: false, error: t.errors.notOnList };
   }
 
   // Every question must be answered with one of its own options.
@@ -153,7 +154,7 @@ export function submitVote(
   for (const [qid, opts] of optionsByQuestion) {
     const picked = picks.get(qid);
     if (picked === undefined || !opts.has(picked)) {
-      return { ok: false, error: "Please answer every question." };
+      return { ok: false, error: t.errors.answerAll };
     }
   }
 
@@ -167,10 +168,7 @@ export function submitVote(
     });
   } catch (err) {
     if (err instanceof Error && /UNIQUE constraint failed: responses/.test(err.message)) {
-      return {
-        ok: false,
-        error: "This email has already voted. If that wasn't you, ask the organizer to reset it.",
-      };
+      return { ok: false, error: t.errors.alreadyVoted };
     }
     throw err;
   }

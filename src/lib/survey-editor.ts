@@ -1,6 +1,9 @@
 import "server-only";
 import { connection } from "next/server";
 import { getDb, tx } from "./db";
+import { t } from "@/i18n";
+
+const err = t.errors.editor;
 
 // Create / edit / delete surveys. The editor sends the whole survey at once; we diff it against the DB.
 // Rule: once a survey has votes, its structure is locked (no adding/removing questions or options),
@@ -59,22 +62,22 @@ export async function getSurveyDraft(
 function clean(input: SurveyDraft): SurveyDraft | string {
   const title = String(input.title ?? "").trim();
   const slug = String(input.slug ?? "").trim().toLowerCase();
-  if (!title) return "The survey needs a title.";
-  if (!SLUG_PATTERN.test(slug)) return "The link name can only use lowercase letters, numbers and dashes.";
-  if (!Array.isArray(input.questions) || input.questions.length === 0) return "Add at least one question.";
+  if (!title) return err.titleRequired;
+  if (!SLUG_PATTERN.test(slug)) return err.slugInvalid;
+  if (!Array.isArray(input.questions) || input.questions.length === 0) return err.noQuestions;
 
   const questions: SurveyDraft["questions"] = [];
   for (const [i, q] of input.questions.entries()) {
     const text = String(q.text ?? "").trim();
-    if (!text) return `Question ${i + 1} is empty.`;
+    if (!text) return err.questionEmpty(i + 1);
     const options = (Array.isArray(q.options) ? q.options : []).map((o) => ({
       id: o.id == null ? undefined : Number(o.id),
       label: String(o.label ?? "").trim(),
     }));
-    if (options.some((o) => !o.label)) return `Question ${i + 1} has an empty option.`;
-    if (options.length < 2) return `Question ${i + 1} needs at least two options.`;
+    if (options.some((o) => !o.label)) return err.optionEmpty(i + 1);
+    if (options.length < 2) return err.tooFewOptions(i + 1);
     const labels = new Set(options.map((o) => o.label.toLowerCase()));
-    if (labels.size !== options.length) return `Question ${i + 1} has the same option twice.`;
+    if (labels.size !== options.length) return err.duplicateOption(i + 1);
     questions.push({ id: q.id == null ? undefined : Number(q.id), text, options });
   }
   return { title, slug, description: String(input.description ?? "").trim(), questions };
@@ -87,7 +90,7 @@ export function saveSurvey(input: SurveyDraft, surveyId?: number): SaveResult {
 
   const slugOwner = db.prepare("SELECT id FROM surveys WHERE slug = ?").get(draft.slug);
   if (slugOwner && Number(slugOwner.id) !== surveyId) {
-    return { ok: false, error: `The link name "${draft.slug}" is already used by another survey.` };
+    return { ok: false, error: err.slugTaken(draft.slug) };
   }
 
   class Invalid extends Error {}
@@ -105,12 +108,10 @@ export function saveSurvey(input: SurveyDraft, surveyId?: number): SaveResult {
         const res = db
           .prepare("UPDATE surveys SET slug = ?, title = ?, description = ? WHERE id = ?")
           .run(draft.slug, draft.title, draft.description || null, id);
-        if (res.changes === 0) throw new Invalid("Survey not found.");
+        if (res.changes === 0) throw new Invalid(t.errors.surveyNotFound);
       }
 
       const hasVotes = !!db.prepare("SELECT 1 FROM responses WHERE survey_id = ? LIMIT 1").get(id);
-      const locked = (what: string) =>
-        new Invalid(`This survey already has votes, so ${what}. You can still edit text and reorder.`);
 
       // Existing questions/options of this survey, to verify submitted ids belong to it.
       const existingQ = new Set(
@@ -120,10 +121,10 @@ export function saveSurvey(input: SurveyDraft, surveyId?: number): SaveResult {
         new Set(db.prepare("SELECT id FROM options WHERE question_id = ?").all(qid).map((r) => Number(r.id)));
 
       const keptQ = new Set(draft.questions.flatMap((q) => (q.id === undefined ? [] : [q.id])));
-      for (const qid of keptQ) if (!existingQ.has(qid)) throw new Invalid("The survey changed elsewhere; reload.");
+      for (const qid of keptQ) if (!existingQ.has(qid)) throw new Invalid(err.changedElsewhere);
       const removedQ = [...existingQ].filter((qid) => !keptQ.has(qid));
       if (hasVotes && (removedQ.length > 0 || draft.questions.some((q) => q.id === undefined))) {
-        throw locked("questions can't be added or removed");
+        throw new Invalid(err.lockedQuestions);
       }
       const delQ = db.prepare("DELETE FROM questions WHERE id = ?");
       for (const qid of removedQ) delQ.run(qid);
@@ -145,10 +146,10 @@ export function saveSurvey(input: SurveyDraft, surveyId?: number): SaveResult {
           existingO = optionsOf(qid);
         }
         const keptO = new Set(q.options.flatMap((o) => (o.id === undefined ? [] : [o.id])));
-        for (const oid of keptO) if (!existingO.has(oid)) throw new Invalid("The survey changed elsewhere; reload.");
+        for (const oid of keptO) if (!existingO.has(oid)) throw new Invalid(err.changedElsewhere);
         const removedO = [...existingO].filter((oid) => !keptO.has(oid));
         if (hasVotes && (removedO.length > 0 || q.options.some((o) => o.id === undefined))) {
-          throw locked("options can't be added or removed");
+          throw new Invalid(err.lockedOptions);
         }
         for (const oid of removedO) delO.run(oid);
         q.options.forEach((o, oPos) => {
