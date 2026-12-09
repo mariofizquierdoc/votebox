@@ -142,16 +142,18 @@
   color: var(--vb-on-primary);
 }
 
-/* Temporary text logo until the real files exist in public/brand/ ("med" + accent "ec", like the logo). */
+/* "medec" wordmark next to the isotype ("med" + accent "ec", like the logo). */
 .vb-wordmark {
   font-family: var(--font-montserrat), system-ui, sans-serif;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
 }
-.vb-wordmark-color { color: #0b3d7a; }
-.vb-wordmark-color > span { color: #e30b2f; }
-.vb-wordmark-white { color: #ffffff; }
+.vb-logo-color .vb-wordmark { color: #0b3d7a; }
+.vb-logo-color .vb-wordmark > span { color: #e30b2f; }
+.vb-logo-white .vb-wordmark { color: #ffffff; }
+/* White isotype on dark backgrounds: every opaque pixel becomes white (the shield's inside is transparent). */
+.vb-logo-white img { filter: brightness(0) invert(1); }
 
 /* Card frame. MEDEC: white card with a red top stripe (like the welcome card).
    Sunset: translucent panel inside a thin gold arch (like the event poster). */

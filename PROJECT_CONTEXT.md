@@ -139,7 +139,8 @@ The whole UI is in **Spanish**: neutral Latin American, informal "tú", locale `
 - Sunset background is pure CSS (no photo). Colors picked by eye from the two designs, all in `src/app/themes.css`;
   every text/background pair checked for WCAG contrast (>= 4.5:1, headings >= 3:1).
 - Theme can change even after votes (visual only).
-- MEDEC logo: user will provide `public/brand/medec-logo.svg` + white version; a text wordmark is shown until then.
+- MEDEC logo: isotype `public/isotipo.webp` (provided) + "medec" text wordmark, on every theme; white on dark
+  backgrounds via a CSS filter.
 - First schema migration: versioned with `PRAGMA user_version` (`src/lib/db.ts`), applied when the DB is opened.
 
 ## Status (2026-12-09)
@@ -149,7 +150,7 @@ errors), admin login, survey status, results public/private, who voted / not vot
 Survey editor (create/edit/delete): one save per edit; new surveys start as draft; once a survey has votes,
 questions/options can't be added or removed (text edits and reordering still allowed). "Fill with people" uses
 the voter list as options (this covers the reusable option list idea).
-Per-survey themes (MEDEC, Sunset Match Point) on branch `feat/survey-themes`; logo files still pending.
+Per-survey themes (MEDEC, Sunset Match Point) on branch `feat/survey-themes`.
 
 ## Next steps
 1. Presentation mode for results (full screen, one question at a time, racing bars, winner reveal).

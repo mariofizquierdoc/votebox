@@ -35,7 +35,7 @@ The database file is `data/votebox.db` (override with `DATABASE_PATH`). The sche
 | `src/lib/routes.ts` | Every URL in one place (paths are in Spanish) |
 | `src/themes/index.ts` | Theme registry: ids, names, picker swatches, which logo (color/white) |
 | `src/app/themes.css` | Each theme's colors and fonts as CSS variables under `[data-theme="…"]`, plus the card frame and background |
-| `src/app/encuesta/theme-frame.tsx` | Applies a survey's theme to the voting/results pages; MEDEC logo (`LOGO_FILES`) |
+| `src/app/encuesta/theme-frame.tsx` | Applies a survey's theme to the voting/results pages; MEDEC logo (isotype + wordmark, color or white) |
 | `src/i18n/` | `es.ts`: all user-facing text; `index.ts`: `t`, locale `es-419`, number/percent formatting; `validation.ts`: Spanish browser-validation messages |
 | `src/app/encuesta/[slug]` | Voter page: email card, then one card per question (auto-advance with a slide), then "¡Gracias por tu participación!". Server actions to check the email and submit the vote |
 | `src/app/encuesta/[slug]/resultados` | Public results, polling every 4 s |
@@ -59,9 +59,9 @@ Components never name a theme: they use token utilities (`bg-vb-surface`, `text-
 **Add a theme:** one entry in `src/themes/index.ts` and one `[data-theme="<id>"]` block in `src/app/themes.css`
 (copy an existing one; every variable must be defined). No database change: the id is validated in code.
 
-**Logo:** until the files exist, a "medec" text wordmark is shown. Add `public/brand/medec-logo.svg` (full color)
-and `public/brand/medec-logo-white.svg` (white, for dark backgrounds), then set their paths in `LOGO_FILES`
-(`src/app/encuesta/theme-frame.tsx`).
+**Logo:** the shield isotype is `public/isotipo.webp` (navy/red) followed by a "medec" text wordmark. On dark
+backgrounds (Sunset, the admin header) the same image is turned white with a CSS filter (`.vb-logo-white` in
+`themes.css`), so there is no second file to maintain.
 
 ## Deploy (AWS Lightsail, next to Sala Libre)
 
