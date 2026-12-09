@@ -1,4 +1,7 @@
-@import "tailwindcss";
+/* Scan only src/ for class names (path is relative to this file). By default Tailwind scans the whole
+   project, and in dev Turbopack then also reads data/*.db-shm, which SQLite keeps locked on Windows
+   ("os error 33"): saving anything crashed the dev server. */
+@import "tailwindcss" source("..");
 
 @import "./themes.css";
 
