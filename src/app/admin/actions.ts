@@ -12,24 +12,26 @@ import {
   type SurveyStatus,
 } from "@/lib/data";
 import { clientIp, recordFailure, tooManyFailures } from "@/lib/rate-limit";
+import { routes } from "@/lib/routes";
+import { t } from "@/i18n";
 import { deleteSurvey, saveSurvey, type SurveyDraft } from "@/lib/survey-editor";
 
 // Every action re-checks the session: server actions are public POST endpoints.
 
 export async function login(_prev: string | null, formData: FormData): Promise<string | null> {
   const key = `login:${await clientIp()}`;
-  if (tooManyFailures(key, 5)) return "Too many attempts. Try again in 15 minutes.";
+  if (tooManyFailures(key, 5)) return t.errors.tooManyLoginAttempts;
   if (!verifyPassword(String(formData.get("password") ?? ""))) {
     recordFailure(key, 15 * 60 * 1000);
-    return "Wrong password.";
+    return t.errors.wrongPassword;
   }
   await startSession();
-  redirect("/admin");
+  redirect(routes.admin.home);
 }
 
 export async function logout(): Promise<void> {
   await endSession();
-  redirect("/admin/login");
+  redirect(routes.admin.login);
 }
 
 const STATUSES: SurveyStatus[] = ["draft", "open", "closed", "archived"];
@@ -59,7 +61,7 @@ export type ImportState = { added: number; invalid: string[] } | null;
 export async function importVotersAction(_prev: ImportState, formData: FormData): Promise<ImportState> {
   await requireAdmin();
   const result = importVoters(String(formData.get("voters") ?? ""));
-  revalidatePath("/admin", "layout");
+  revalidatePath(routes.admin.home, "layout");
   return result;
 }
 
@@ -69,18 +71,18 @@ export async function saveSurveyAction(surveyId: number | null, draft: SurveyDra
   const result = saveSurvey(draft, surveyId ?? undefined);
   if (!result.ok) return { error: result.error };
   revalidatePath("/", "layout");
-  redirect(`/admin/surveys/${result.id}`);
+  redirect(routes.admin.survey(result.id));
 }
 
 export async function deleteSurveyAction(surveyId: number): Promise<void> {
   await requireAdmin();
   deleteSurvey(surveyId);
   revalidatePath("/", "layout");
-  redirect("/admin");
+  redirect(routes.admin.home);
 }
 
 export async function removeVoterAction(id: number): Promise<void> {
   await requireAdmin();
   removeVoter(id);
-  revalidatePath("/admin", "layout");
+  revalidatePath(routes.admin.home, "layout");
 }

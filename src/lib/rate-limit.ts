@@ -1,8 +1,8 @@
 import "server-only";
 import { headers } from "next/headers";
 
-// In-memory limiter for FAILED attempts only (unknown email, already voted, wrong password).
-// The whole office likely shares one public IP, so successful votes are never counted.
+// In-memory limiter for FAILED attempts. Used only for admin login (wrong password).
+// Voting is deliberately not limited: the office shares one public IP, so a limit could block everyone.
 // Fine for a single `next start` process on one instance.
 const failures = new Map<string, { count: number; resetAt: number }>();
 

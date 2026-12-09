@@ -1,15 +1,16 @@
 // Seeds an example survey and a sample voter list. Safe to re-run (skips existing slug/emails).
 // Usage: npm run db:seed
 import { openDb, tx } from "../src/lib/db.ts";
+import { routes } from "../src/lib/routes.ts";
 
 const db = openDb();
 
 const people = ["Mark", "Allan", "Ana"];
 const survey = {
-  slug: "office-awards",
-  title: "Office Awards 2026",
-  description: "Vote for your colleagues. Results are revealed at the party!",
-  questions: ["Who is the biggest coffee drinker?", "Who is the biggest eater?", "Who is always late to meetings?"],
+  slug: "premios-oficina",
+  title: "Premios de la Oficina 2026",
+  description: "Vota por tus compañeros. ¡Los resultados se revelan en la fiesta!",
+  questions: ["¿Quién toma más café?", "¿Quién come más?", "¿Quién siempre llega tarde a las reuniones?"],
 };
 const voters = [
   ["mark@example.com", "Mark"],
@@ -34,7 +35,7 @@ tx(db, () => {
     const { lastInsertRowid: questionId } = addQuestion.run(surveyId, text, qi);
     people.forEach((label, oi) => addOption.run(questionId, label, oi));
   });
-  console.log(`Created survey "${survey.title}" → /s/${survey.slug}`);
+  console.log(`Created survey "${survey.title}" → ${routes.vote(survey.slug)}`);
 });
 
 console.log(`Voter list: ${voters.map(([e]) => e).join(", ")}`);

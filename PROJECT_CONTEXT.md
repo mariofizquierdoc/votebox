@@ -29,9 +29,9 @@ Something similar to Jotform, but focused on fun multiple-choice votes:
 ## Proposed design (from the discussion, not final)
 
 ### Screens
-1. **Voter page** `/s/:slug`: email field, then the questions (single page or card-by-card), submit, then a thank-you message.
+1. **Voter page** `/encuesta/:slug`: email field, then the questions (single page or card-by-card), submit, then a thank-you message.
 2. **Admin** (login): create surveys, questions and options; open/close a survey; see totals, percentages and the response count.
-3. **Public results** `/s/:slug/results`: animated horizontal bars racing to their final values,
+3. **Public results** `/encuesta/:slug/resultados`: animated horizontal bars racing to their final values,
    a highlighted winner per question, and a full-screen "presentation mode" that steps through the
    questions one by one (for a TV or projector). Only visible once the admin sets `results_public`.
    Polling every few seconds is enough for live updates (no websockets).
@@ -72,12 +72,12 @@ One or two admins, so no users table: store a bcrypt hash in an env variable and
   The admin *can* see **who has voted** (a list of emails, without their choices).
   - Caveat: to allow deleting one person's vote, `answers` stays linked to `responses` in the DB.
     "Anonymous" therefore means the app never exposes per-voter choices, not that the DB can't show them.
-- **Anti-abuse:** an **email allowlist** provided by the admin, plus normalization (lowercase, trim) and a per-IP rate limit.
+- **Anti-abuse:** an **email allowlist** provided by the admin, plus normalization (lowercase, trim). **No rate limit on voting** (see below).
   Only allowlisted emails can vote. If someone votes using a colleague's email, the admin
   **deletes that person's response** (answers are removed with it), so the real person can vote.
 - **Re-voting:** no. A vote is final once submitted. A redo goes through the admin deleting the response.
 - **Self-votes:** allowed. Options stay plain text, not linked to people.
-- **Reveal:** both. A shareable results page (`/s/:slug/results`) plus a full-screen presentation mode
+- **Reveal:** both. A shareable results page (`/encuesta/:slug/resultados`) plus a full-screen presentation mode
   for a TV or projector, with polling for live updates.
 
 ### Schema changes implied by the decisions
@@ -98,8 +98,27 @@ mutations, plus one route handler for the polled results JSON.
 - SQLite through Node's built-in **`node:sqlite`** instead of `better-sqlite3`: no native build on Windows or Lightsail.
   Because it's synchronous, every read calls `await connection()` first so it runs per request, not at build time.
 - Admin auth: scrypt hash (`node:crypto`) instead of bcrypt, so no dependency. Same idea: hash in env, signed httpOnly cookie.
-- Rate limit counts **failed** attempts only, because the whole office likely shares one public IP.
+- Only admin login is rate-limited (5 failed attempts per IP per 15 min). Voting is not limited: see "Decisions after review".
 - Deploy: Nginx proxies *everything* to `next start` (not just `/api`). See the README.
+
+## Decisions after review (2026-12-09)
+These came up in a code review and were decided as intended behavior. Don't re-flag them as bugs.
+- **A rejected vote clears the form.** React resets the form after the action, even on an error
+  (not on the list, already voted). That's wanted.
+- **No rate limit on voting.** The office shares one public IP, so a per-IP limit would add up everyone's
+  mistakes and could block the whole room at an event. Someone guessing colleagues' emails to vote
+  as them is acceptable: if it's reported, the admin resets that person's vote and they vote again.
+- **The admin may see live totals**, even though, combined with the "who voted" list, they can reveal
+  how a person voted. Voters are still never shown anyone's choices.
+
+## Language (decided 2026-12-09)
+The whole UI is in **Spanish**: neutral Latin American, informal "tú", locale `es-419` ("45%", one/other plurals).
+- All text lives in one typed dictionary, `src/i18n/es.ts`, used as `t.<section>.<key>`. Spanish only, no switcher;
+  a future language would be another file of type `Messages`.
+- URLs are Spanish: `/encuesta/:slug`, `/encuesta/:slug/resultados`, `/admin/acceso`, `/admin/encuestas/nueva`,
+  `/admin/encuestas/:id`, `/admin/encuestas/:id/editar`, `/admin/votantes`. Every path comes from `src/lib/routes.ts`.
+- Browser validation bubbles, the 404 and the error pages are Spanish too. DB values (statuses) stay English.
+- Code, comments, docs, commit messages and script output stay in English. The seed data is in Spanish.
 
 ## Status (2026-12-09)
 Built and tested end to end against a production build: voting (allowlist, normalization, one vote,
