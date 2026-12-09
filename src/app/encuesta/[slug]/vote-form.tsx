@@ -117,10 +117,11 @@ export function VoteForm({
         <div className="mb-8">
           <p className="truncate text-sm font-medium text-vb-muted">{title}</p>
           <div className="mt-3 flex items-center gap-3">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-vb-accent-track">
+            <div className="h-1.5 flex-1 rounded-full bg-vb-accent-track">
+              {/* vb-progress-fill: on Sunset a tennis ball rides (and rolls) on the tip; see themes.css. */}
               <div
-                className="h-full rounded-full bg-vb-accent transition-[width] duration-500 ease-out"
-                style={{ width: `${((index + 1) / total) * 100}%` }}
+                className="vb-progress-fill relative h-full rounded-full bg-vb-accent transition-[width] duration-500 ease-out"
+                style={{ width: `${((index + 1) / total) * 100}%`, "--vb-progress": (index + 1) / total } as React.CSSProperties}
               />
             </div>
             <span aria-hidden="true" className="text-sm tabular-nums text-vb-muted">

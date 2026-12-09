@@ -110,6 +110,32 @@
   font-size: 3rem;
 }
 
+/* Sunset: a tennis ball on the tip of the progress bar. It rolls forward as the bar grows (one and a half
+   turns across the whole bar) and back when going back. Drawn with gradients: lime felt plus the two
+   white curved seams. */
+[data-theme="sunset-match-point"] .vb-progress-fill::after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle 15px at -4px -4px, transparent 12.5px, #fff 13px, #fff 14.5px, transparent 15px),
+    radial-gradient(circle 15px at 22px 22px, transparent 12.5px, #fff 13px, #fff 14.5px, transparent 15px),
+    radial-gradient(circle at 35% 30%, #f2fb8a, #d4ea3c 45%, #a9c21e 100%);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35), 0 0 10px rgb(198 224 58 / 0.45);
+  transform: rotate(calc(var(--vb-progress, 0) * 540deg));
+  transition: transform 500ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="sunset-match-point"] .vb-progress-fill::after {
+    transition: none;
+  }
+}
+
 /* Primary button / selected option: may be a gradient (Sunset gold). */
 .vb-primary {
   background: var(--vb-primary-bg);
