@@ -19,6 +19,36 @@
   }
 }
 
+/* Voting cards (src/app/encuesta/[slug]/vote-form.tsx). Forward = slide left, back = slide right.
+   The exit waits 120ms so the tapped option is visibly highlighted before the card leaves.
+   The step only changes on `animationend`, so these must always run (even with reduced motion). */
+@keyframes card-in-from-right {
+  from { opacity: 0; transform: translateX(40px); }
+}
+@keyframes card-in-from-left {
+  from { opacity: 0; transform: translateX(-40px); }
+}
+@keyframes card-out-to-left {
+  to { opacity: 0; transform: translateX(-40px); }
+}
+@keyframes card-out-to-right {
+  to { opacity: 0; transform: translateX(40px); }
+}
+.card-in-forward { animation: card-in-from-right 220ms ease-out both; }
+.card-in-back { animation: card-in-from-left 220ms ease-out both; }
+.card-out-forward { animation: card-out-to-left 180ms ease-in 120ms both; }
+.card-out-back { animation: card-out-to-right 180ms ease-in both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card-in-forward,
+  .card-in-back,
+  .card-out-forward,
+  .card-out-back {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

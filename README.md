@@ -34,7 +34,7 @@ The database file is `data/votebox.db` (override with `DATABASE_PATH`). The sche
 | `src/lib/rate-limit.ts` | In-memory limit on failed admin logins per IP (voting is deliberately not limited) |
 | `src/lib/routes.ts` | Every URL in one place (paths are in Spanish) |
 | `src/i18n/` | `es.ts`: all user-facing text; `index.ts`: `t`, locale `es-419`, number/percent formatting; `validation.ts`: Spanish browser-validation messages |
-| `src/app/encuesta/[slug]` | Voter page and server action |
+| `src/app/encuesta/[slug]` | Voter page: email card, then one card per question (auto-advance with a slide), then "¡Gracias por tu participación!". Server actions to check the email and submit the vote |
 | `src/app/encuesta/[slug]/resultados` | Public results, polling every 4 s |
 | `src/app/api/encuestas/[slug]/resultados` | JSON totals for polling |
 | `src/app/admin` | `acceso` (login), surveys list, `encuestas/nueva`, `encuestas/[id]` (status, results, who voted, reset vote), `encuestas/[id]/editar`, `votantes` (voter list) |
@@ -115,4 +115,3 @@ Nightly cron, using the SQLite online backup (safe while the app is running):
 ## Not built yet
 
 - Full-screen presentation mode for the results (one question at a time, for a TV or projector).
-- Voting card by card on mobile (the current page shows all questions at once).

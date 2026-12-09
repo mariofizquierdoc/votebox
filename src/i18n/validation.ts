@@ -16,23 +16,3 @@ export function fieldValidity(messages: { valueMissing?: string; typeMismatch?: 
     onInput: (e: FormEvent<Field>) => e.currentTarget.setCustomValidity(""),
   };
 }
-
-/**
- * For a required radio group. The custom message is set on each radio that fires `invalid`,
- * so it has to be cleared on every radio of the group once one is chosen; otherwise the
- * group would stay invalid.
- */
-export function radioValidity(message: string) {
-  return {
-    onInvalid: (e: FormEvent<HTMLInputElement>) => e.currentTarget.setCustomValidity(message),
-    onChange: (e: FormEvent<HTMLInputElement>) => {
-      const { form, name } = e.currentTarget;
-      const group = form?.elements.namedItem(name);
-      if (group instanceof RadioNodeList) {
-        group.forEach((node) => (node as HTMLInputElement).setCustomValidity(""));
-      } else {
-        e.currentTarget.setCustomValidity("");
-      }
-    },
-  };
-}
