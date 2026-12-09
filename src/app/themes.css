@@ -90,8 +90,8 @@
 }
 
 /* Survey title (src/app/encuesta/survey-title.tsx). MEDEC: same as the other headings.
-   Match Point Sunset: like "MATCH POINT" on the poster: heavy italic sans caps, white, last word lime, a
-   soft drop shadow; centered together with the description under it (.vb-intro). */
+   Match Point Sunset: gold handwritten script like "Celebration" on the poster, with a thin gold flourish
+   under it; centered together with the description (.vb-intro). */
 .vb-title {
   font-family: var(--vb-font-heading);
   font-style: var(--vb-heading-style);
@@ -102,16 +102,31 @@
   line-height: 1.1;
 }
 [data-theme="sunset-match-point"] .vb-title {
-  font-family: var(--font-montserrat), system-ui, sans-serif;
-  font-style: italic;
-  font-weight: 900;
-  letter-spacing: -0.01em;
-  color: #ffffff;
+  font-family: var(--vb-font-script);
+  font-style: normal;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: clamp(2.75rem, 11vw, 4rem);
+  line-height: 1.15;
   text-align: center;
-  text-shadow: 0 2px 0 rgb(0 0 0 / 0.35), 0 4px 14px rgb(0 0 0 / 0.3);
+  padding: 0 0.15em 0.35em; /* room for the script's swashes and the flourish */
+  position: relative;
+  background: linear-gradient(180deg, #fff1c1 0%, #f1d58a 35%, #d8b25c 65%, #b8862e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.35));
 }
-[data-theme="sunset-match-point"] .vb-title-accent {
-  color: var(--vb-accent);
+[data-theme="sunset-match-point"] .vb-title::after {
+  content: "";
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: 0.1em;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #f1d58a 30%, #d8b25c 70%, transparent);
 }
 [data-theme="sunset-match-point"] .vb-intro {
   text-align: center;
