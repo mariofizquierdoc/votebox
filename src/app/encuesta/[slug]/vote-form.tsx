@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type AnimationEvent, type FormEvent } from
 import type { Question } from "@/lib/data";
 import { t } from "@/i18n";
 import { fieldValidity } from "@/i18n/validation";
+import { SurveyTitle } from "../survey-title";
 import { checkEmailAction, submitVoteAction } from "./actions";
 
 // One card at a time: email card → one card per question → "¡Gracias por tu participación!".
@@ -137,8 +138,8 @@ export function VoteForm({
       <div key={String(step)} className={animation} onAnimationEnd={onAnimationEnd}>
         {question === null || index === null ? (
           <form onSubmit={start} className="space-y-6">
-            <div>
-              <h1 className="vb-heading text-3xl">{title}</h1>
+            <div className="vb-intro">
+              <SurveyTitle title={title} className="text-3xl" />
               {description && <p className="mt-3 text-vb-muted">{description}</p>}
             </div>
             <label className="block">

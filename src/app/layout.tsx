@@ -4,11 +4,11 @@ import "./globals.css";
 import { HTML_LANG, t } from "@/i18n";
 import { DEFAULT_THEME } from "@/themes";
 
-// Body text in every theme; MEDEC headings use its 800 italic.
+// Body text in every theme; MEDEC headings use its 800 italic, the Match Point Sunset survey title its 900 italic.
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700", "800", "900"],
   style: ["normal", "italic"],
 });
 // Match Point Sunset: serif capitals for headings ("SUNSET") and a script for accents ("Celebration").

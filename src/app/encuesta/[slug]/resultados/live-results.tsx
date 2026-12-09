@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Results } from "@/lib/data";
 import { routes } from "@/lib/routes";
 import { formatNumber, formatPercent, t } from "@/i18n";
+import { SurveyTitle } from "../../survey-title";
 
 const POLL_MS = 4000;
 
@@ -30,7 +31,7 @@ export function LiveResults({ slug, title, initial }: { slug: string; title: str
 
   return (
     <div>
-      <h1 className="vb-heading text-center text-3xl sm:text-4xl">{title}</h1>
+      <SurveyTitle title={title} className="text-center text-3xl sm:text-4xl" />
       <p className="mt-3 text-center text-vb-muted">
         {t.results.votes(results.totalResponses)} · {t.results.live}
       </p>

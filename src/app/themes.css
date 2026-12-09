@@ -89,6 +89,34 @@
   color: var(--vb-heading);
 }
 
+/* Survey title (src/app/encuesta/survey-title.tsx). MEDEC: same as the other headings.
+   Match Point Sunset: like "MATCH POINT" on the poster: heavy italic sans caps, white, last word lime, a
+   soft drop shadow; centered together with the description under it (.vb-intro). */
+.vb-title {
+  font-family: var(--vb-font-heading);
+  font-style: var(--vb-heading-style);
+  font-weight: var(--vb-heading-weight);
+  text-transform: var(--vb-heading-transform);
+  letter-spacing: var(--vb-heading-tracking);
+  color: var(--vb-heading);
+  line-height: 1.1;
+}
+[data-theme="sunset-match-point"] .vb-title {
+  font-family: var(--font-montserrat), system-ui, sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.35), 0 4px 14px rgb(0 0 0 / 0.3);
+}
+[data-theme="sunset-match-point"] .vb-title-accent {
+  color: var(--vb-accent);
+}
+[data-theme="sunset-match-point"] .vb-intro {
+  text-align: center;
+}
+
 .vb-script {
   font-family: var(--vb-font-script);
   color: var(--vb-script);

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getQuestions, getSurveyBySlug } from "@/lib/data";
 import { t } from "@/i18n";
+import { SurveyTitle } from "../survey-title";
 import { ThemeFrame } from "../theme-frame";
 import { VoteForm } from "./vote-form";
 
@@ -26,7 +27,7 @@ async function Survey({ params }: { params: PageProps<"/encuesta/[slug]">["param
   if (survey.status === "closed") {
     return (
       <ThemeFrame theme={survey.theme}>
-        <h1 className="vb-heading text-center text-3xl">{survey.title}</h1>
+        <SurveyTitle title={survey.title} className="text-center text-3xl" />
         <p className="mt-4 text-center text-vb-muted">{t.vote.closed}</p>
       </ThemeFrame>
     );
