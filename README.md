@@ -1,2 +1,102 @@
 # votebox
-A survey app for inner polling
+
+Fun internal multiple-choice polls ("Who is the biggest coffee drinker?"). Voters enter their work
+email (checked against an allowlist) and vote once. Admins see totals and who has voted, never who
+picked what, and can reveal live results on a shareable page.
+
+**Stack:** Next.js 16 (App Router, Cache Components) · React 19 · Tailwind 4 · SQLite through Node's
+built-in `node:sqlite` (no native modules to compile). Requires **Node ≥ 22.13** (24 LTS recommended).
+
+## Local development
+
+```bash
+npm install
+npm run -s hash-password -- "choose-a-password" > .env.local   # writes ADMIN_PASSWORD_HASH + SESSION_SECRET
+npm run db:seed        # example survey "office-awards" + voters mark/allan/ana@example.com
+npm run dev
+```
+
+- Vote: http://localhost:3000/s/office-awards
+- Admin: http://localhost:3000/admin
+- Results: http://localhost:3000/s/office-awards/results (only once the admin makes them public; admins can preview)
+
+The database file is `data/votebox.db` (override with `DATABASE_PATH`). The schema is created on startup (`src/lib/db.ts`).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/lib/db.ts` | Connection, schema, transaction helper, email normalization |
+| `src/lib/data.ts` | All queries: surveys, voting, results (counts only), voter status, allowlist |
+| `src/lib/survey-editor.ts` | Create/edit/delete surveys; structure locked once a survey has votes |
+| `src/lib/auth.ts` | Single admin password (scrypt hash in env) + HMAC-signed httpOnly cookie |
+| `src/lib/rate-limit.ts` | In-memory limit on *failed* attempts per IP (vote + login) |
+| `src/app/s/[slug]` | Voter page and server action |
+| `src/app/s/[slug]/results` | Public results, polling every 4 s |
+| `src/app/api/surveys/[slug]/results` | JSON totals for polling |
+| `src/app/admin` | Login, surveys list, survey editor (new/edit/delete), survey detail (status, results, who voted, reset vote), voter list |
+| `scripts/` | `seed.ts`, `hash-password.ts` (run directly with Node's type stripping) |
+
+## Deploy (AWS Lightsail, next to Sala Libre)
+
+Nginx proxies everything to `next start`. There's no separate static build, because Next serves its own assets.
+
+```bash
+# on the instance, as the app user
+git clone <repo> /srv/votebox && cd /srv/votebox
+npm ci && npm run build
+npm run -s hash-password -- "<admin password>" > .env.local
+echo "DATABASE_PATH=/srv/votebox/data/votebox.db" >> .env.local
+```
+
+`/etc/systemd/system/votebox.service`:
+
+```ini
+[Unit]
+Description=votebox
+After=network.target
+
+[Service]
+User=votebox
+WorkingDirectory=/srv/votebox
+Environment=NODE_ENV=production PORT=3100 HOSTNAME=127.0.0.1
+ExecStart=/usr/bin/npm start
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Nginx server block (TLS through certbot as usual):
+
+```nginx
+server {
+    server_name votebox.example.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:3100;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;                 # Server Actions compare Origin against Host
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;     # used by the rate limiter
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_buffering off;                         # Next streams Suspense content
+    }
+}
+```
+
+Run **one** `next start` process: the rate limiter is in memory, and SQLite expects a single writer.
+
+### Backups
+
+Nightly cron, using the SQLite online backup (safe while the app is running):
+
+```cron
+15 3 * * * sqlite3 /srv/votebox/data/votebox.db ".backup /tmp/votebox.db" && aws s3 cp /tmp/votebox.db s3://<bucket>/votebox/$(date +\%F).db
+```
+
+## Not built yet
+
+- Full-screen presentation mode for the results (one question at a time, for a TV or projector).
+- Voting card by card on mobile (the current page shows all questions at once).
