@@ -89,9 +89,10 @@
   color: var(--vb-heading);
 }
 
-/* Survey title (src/app/encuesta/survey-title.tsx). MEDEC: same as the other headings.
-   Match Point Sunset: gold handwritten script like "Celebration" on the poster, with a thin gold flourish
-   under it; centered together with the description (.vb-intro). */
+/* Survey title (src/app/encuesta/survey-title.tsx). MEDEC: same as the other headings, one line of text.
+   Match Point Sunset: like "SUNSET / Celebration" on the poster: the title minus its last word in white
+   serif capitals, then the last word below in gold script overlapping it slightly, and a thin gold
+   flourish under it; centered together with the description (.vb-intro). */
 .vb-title {
   font-family: var(--vb-font-heading);
   font-style: var(--vb-heading-style);
@@ -102,28 +103,45 @@
   line-height: 1.1;
 }
 [data-theme="sunset-match-point"] .vb-title {
+  text-align: center;
+  position: relative;
+  padding-bottom: 0.45em; /* room for the script's swashes and the flourish */
+}
+[data-theme="sunset-match-point"] .vb-title-top {
+  display: block;
+  font-size: clamp(1.75rem, 8vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+}
+[data-theme="sunset-match-point"] .vb-title-accent {
+  display: block;
+  margin-top: -0.1em;
+  padding: 0 0.15em;
   font-family: var(--vb-font-script);
-  font-style: normal;
   font-weight: 400;
   text-transform: none;
   letter-spacing: 0;
-  font-size: clamp(2.75rem, 11vw, 4rem);
-  line-height: 1.15;
-  text-align: center;
-  padding: 0 0.15em 0.35em; /* room for the script's swashes and the flourish */
-  position: relative;
+  font-size: clamp(3rem, 14vw, 4.75rem);
+  line-height: 1.2;
   background: linear-gradient(180deg, #fff1c1 0%, #f1d58a 35%, #d8b25c 65%, #b8862e 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.35));
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.4));
+}
+/* A title without a top line: no overlap. */
+[data-theme="sunset-match-point"] .vb-title-accent:first-child {
+  margin-top: 0;
 }
 [data-theme="sunset-match-point"] .vb-title::after {
   content: "";
   position: absolute;
   left: 25%;
   right: 25%;
-  bottom: 0.1em;
+  bottom: 0.15em;
   height: 2px;
   border-radius: 2px;
   background: linear-gradient(90deg, transparent, #f1d58a 30%, #d8b25c 70%, transparent);
