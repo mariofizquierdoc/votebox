@@ -11,9 +11,9 @@ const m = t.admin.voters;
 export default function VotersPage() {
   return (
     <>
-      <h1 className="text-2xl font-bold">{m.title}</h1>
-      <p className="mt-1 text-sm text-zinc-500">{m.subtitle}</p>
-      <Suspense fallback={<p className="mt-6 text-zinc-500">{t.common.loading}</p>}>
+      <h1 className="text-2xl font-bold text-vb-heading">{m.title}</h1>
+      <p className="mt-1 text-sm text-vb-muted">{m.subtitle}</p>
+      <Suspense fallback={<p className="mt-6 text-vb-muted">{t.common.loading}</p>}>
         <Voters />
       </Suspense>
     </>
@@ -28,7 +28,7 @@ async function Voters() {
       <ImportForm />
       <div>
         <h2 className="font-semibold">{m.count(voters.length)}</h2>
-        <ul className="mt-2 divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white text-sm">
+        <ul className="mt-2 divide-y divide-vb-border rounded-xl border border-vb-border bg-white text-sm">
           {voters.map((v) => (
             <li key={v.id} className="flex items-center gap-2 px-3 py-2">
               <span className="flex-1 truncate">{v.name ? `${v.name} · ${v.email}` : v.email}</span>

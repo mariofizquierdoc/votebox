@@ -132,6 +132,16 @@ The whole UI is in **Spanish**: neutral Latin American, informal "tú", locale `
 - Browser validation bubbles, the 404 and the error pages are Spanish too. DB values (statuses) stay English.
 - Code, comments, docs, commit messages and script output stay in English. The seed data is in Spanish.
 
+## Themes (decided 2026-12-09)
+- Each survey has a theme (`surveys.theme`, default `medec`); two exist: **MEDEC** (white/navy/red, like the
+  corporate welcome card) and **Sunset Match Point** (dusk gradient, gold, green/lime, like the year-end event poster).
+- Themed: voting pages and public results. Admin, login, home, 404 always MEDEC (navy header with red stripe).
+- Sunset background is pure CSS (no photo). Colors picked by eye from the two designs, all in `src/app/themes.css`;
+  every text/background pair checked for WCAG contrast (>= 4.5:1, headings >= 3:1).
+- Theme can change even after votes (visual only).
+- MEDEC logo: user will provide `public/brand/medec-logo.svg` + white version; a text wordmark is shown until then.
+- First schema migration: versioned with `PRAGMA user_version` (`src/lib/db.ts`), applied when the DB is opened.
+
 ## Status (2026-12-09)
 Built and tested end to end against a production build: voting (allowlist, normalization, one vote,
 errors), admin login, survey status, results public/private, who voted / not voted, reset vote
@@ -139,6 +149,7 @@ errors), admin login, survey status, results public/private, who voted / not vot
 Survey editor (create/edit/delete): one save per edit; new surveys start as draft; once a survey has votes,
 questions/options can't be added or removed (text edits and reordering still allowed). "Fill with people" uses
 the voter list as options (this covers the reusable option list idea).
+Per-survey themes (MEDEC, Sunset Match Point) on branch `feat/survey-themes`; logo files still pending.
 
 ## Next steps
 1. Presentation mode for results (full screen, one question at a time, racing bars, winner reveal).

@@ -1,0 +1,144 @@
+/* Survey themes. Each block defines the same tokens; components only use the tokens (through the
+   Tailwind utilities mapped in globals.css, e.g. bg-vb-surface, text-vb-muted, or the .vb-* classes
+   below), so they never need to know which theme they're in. Colors are picked by eye from the
+   reference designs; tweak them here. Theme ids must match src/themes/index.ts. */
+
+/* ---------- MEDEC (default): white, navy, red; bold italic headings ---------- */
+[data-theme="medec"] {
+  --vb-bg: #f3f6fa;
+  --vb-bg-image: none;
+  --vb-surface: #ffffff;
+  --vb-border: #d6deea;
+  --vb-text: #0f2a4a;
+  --vb-muted: #5b6b82;
+  --vb-heading: #0b3d7a;
+  --vb-primary: #0b3d7a;
+  --vb-primary-bg: #0b3d7a;
+  --vb-primary-hover: #062c5c;
+  --vb-on-primary: #ffffff;
+  --vb-accent: #e30b2f;
+  --vb-accent-track: #d6deea;
+  --vb-option-border: #d6deea;
+  --vb-option-hover: #eef3fa;
+  --vb-bar: #0b3d7a;
+  --vb-bar-winner: #e30b2f;
+  --vb-bar-track: #d6deea;
+  --vb-winner-text: #c8102e;
+  --vb-script: #0b3d7a;
+  --vb-font-heading: var(--font-montserrat), system-ui, sans-serif;
+  --vb-font-script: var(--font-montserrat), system-ui, sans-serif;
+  --vb-heading-style: italic;
+  --vb-heading-weight: 800;
+  --vb-heading-transform: uppercase;
+  --vb-heading-tracking: -0.01em;
+  --vb-arch-pad-top: 2rem;
+}
+
+/* ---------- Sunset Match Point: dusk gradient, gold, Match Point green + lime; serif + script ---------- */
+[data-theme="sunset-match-point"] {
+  --vb-bg: #4a3040;
+  --vb-bg-image:
+    radial-gradient(55% 35% at 18% 78%, rgb(255 168 80 / 0.5), transparent 70%),
+    radial-gradient(28% 18% at 82% 14%, rgb(255 214 150 / 0.28), transparent 70%),
+    radial-gradient(22% 16% at 14% 18%, rgb(255 214 150 / 0.2), transparent 70%),
+    radial-gradient(30% 20% at 88% 62%, rgb(255 190 110 / 0.18), transparent 70%),
+    linear-gradient(180deg, #3e2f4f 0%, #6a4766 28%, #a85e62 52%, #c86a4f 68%, #5a3428 88%, #3a2320 100%);
+  --vb-surface: rgb(40 22 28 / 0.55);
+  --vb-border: rgb(216 178 92 / 0.85);
+  --vb-text: #fff8ee;
+  --vb-muted: #ead7be;
+  --vb-heading: #ffffff;
+  --vb-primary: #d8b25c;
+  --vb-primary-bg: linear-gradient(180deg, #f1d58a 0%, #d8b25c 55%, #b8903a 100%);
+  --vb-primary-hover: #c9a04a;
+  --vb-on-primary: #3a2320;
+  --vb-accent: #c6e03a;
+  --vb-accent-track: #0e4a2b;
+  --vb-option-border: rgb(255 248 238 / 0.35);
+  --vb-option-hover: rgb(255 248 238 / 0.08);
+  --vb-bar: #eed9b5;
+  --vb-bar-winner: #d8b25c;
+  --vb-bar-track: rgb(255 255 255 / 0.15);
+  --vb-winner-text: #f1d58a;
+  --vb-script: #f1d58a;
+  --vb-font-heading: var(--font-cinzel), Georgia, serif;
+  --vb-font-script: var(--font-great-vibes), cursive;
+  --vb-heading-style: normal;
+  --vb-heading-weight: 600;
+  --vb-heading-transform: uppercase;
+  --vb-heading-tracking: 0.04em;
+  --vb-arch-pad-top: 4.5rem; /* room under the arch's curve */
+}
+
+/* ---------- Shared pieces, styled by the tokens ---------- */
+
+/* Full-page themed background (voting and results pages). */
+.vb-page {
+  background-color: var(--vb-bg);
+  background-image: var(--vb-bg-image);
+  background-attachment: fixed;
+  color: var(--vb-text);
+}
+
+.vb-heading {
+  font-family: var(--vb-font-heading);
+  font-style: var(--vb-heading-style);
+  font-weight: var(--vb-heading-weight);
+  text-transform: var(--vb-heading-transform);
+  letter-spacing: var(--vb-heading-tracking);
+  color: var(--vb-heading);
+}
+
+.vb-script {
+  font-family: var(--vb-font-script);
+  color: var(--vb-script);
+}
+
+/* Thank-you line. MEDEC: big italic heading. Sunset: gold script, like "Celebration" on the poster. */
+.vb-thanks {
+  font-family: var(--vb-font-heading);
+  font-style: var(--vb-heading-style);
+  font-weight: var(--vb-heading-weight);
+  color: var(--vb-heading);
+  font-size: 1.875rem;
+  line-height: 1.2;
+}
+[data-theme="sunset-match-point"] .vb-thanks {
+  font-family: var(--vb-font-script);
+  font-weight: 400;
+  color: var(--vb-script);
+  font-size: 3rem;
+}
+
+/* Primary button / selected option: may be a gradient (Sunset gold). */
+.vb-primary {
+  background: var(--vb-primary-bg);
+  color: var(--vb-on-primary);
+}
+
+/* Temporary text logo until the real files exist in public/brand/ ("med" + accent "ec", like the logo). */
+.vb-wordmark {
+  font-family: var(--font-montserrat), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.vb-wordmark-color { color: #0b3d7a; }
+.vb-wordmark-color > span { color: #e30b2f; }
+.vb-wordmark-white { color: #ffffff; }
+
+/* Card frame. MEDEC: white card with a red top stripe (like the welcome card).
+   Sunset: translucent panel inside a thin gold arch (like the event poster). */
+[data-theme="medec"] .vb-arch {
+  background: var(--vb-surface);
+  border-radius: 1.25rem;
+  border-top: 6px solid var(--vb-accent);
+  box-shadow: 0 10px 30px rgb(11 61 122 / 0.12);
+}
+[data-theme="sunset-match-point"] .vb-arch {
+  background: var(--vb-surface);
+  border: 1px solid var(--vb-border);
+  border-radius: 999px 999px 1.5rem 1.5rem / 11rem 11rem 1.5rem 1.5rem;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 40px rgb(255 190 110 / 0.15);
+}

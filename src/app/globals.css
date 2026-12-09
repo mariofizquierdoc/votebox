@@ -1,22 +1,32 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "./themes.css";
 
+/* Theme tokens (src/app/themes.css) as Tailwind utilities: bg-vb-surface, text-vb-muted, border-vb-border,
+   bg-vb-primary, font-heading… They resolve to whichever [data-theme] is closest (the app default is MEDEC,
+   set on <html>). There is no OS dark mode: each theme defines its own colors. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-vb-bg: var(--vb-bg);
+  --color-vb-surface: var(--vb-surface);
+  --color-vb-border: var(--vb-border);
+  --color-vb-text: var(--vb-text);
+  --color-vb-muted: var(--vb-muted);
+  --color-vb-heading: var(--vb-heading);
+  --color-vb-primary: var(--vb-primary);
+  --color-vb-primary-hover: var(--vb-primary-hover);
+  --color-vb-on-primary: var(--vb-on-primary);
+  --color-vb-accent: var(--vb-accent);
+  --color-vb-accent-track: var(--vb-accent-track);
+  --color-vb-option-border: var(--vb-option-border);
+  --color-vb-option-hover: var(--vb-option-hover);
+  --color-vb-bar: var(--vb-bar);
+  --color-vb-bar-winner: var(--vb-bar-winner);
+  --color-vb-bar-track: var(--vb-bar-track);
+  --color-vb-winner-text: var(--vb-winner-text);
+  --font-sans: var(--font-montserrat), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--vb-font-heading);
+  --font-script: var(--vb-font-script);
 }
 
 /* Voting cards (src/app/encuesta/[slug]/vote-form.tsx). Forward = slide left, back = slide right.
@@ -50,7 +60,6 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--vb-bg);
+  color: var(--vb-text);
 }

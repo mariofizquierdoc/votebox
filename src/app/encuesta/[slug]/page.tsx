@@ -2,12 +2,15 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getQuestions, getSurveyBySlug } from "@/lib/data";
 import { t } from "@/i18n";
+import { ThemeFrame } from "../theme-frame";
 import { VoteForm } from "./vote-form";
 
 export default function SurveyPage({ params }: PageProps<"/encuesta/[slug]">) {
+  // Empty fallback on purpose: the theme isn't known until the survey is read, and showing
+  // MEDEC-styled content first would flash before a Sunset survey appears.
   return (
-    <main className="mx-auto w-full max-w-xl px-4 py-12">
-      <Suspense fallback={<p className="text-zinc-500">{t.common.loading}</p>}>
+    <main className="flex flex-1 flex-col">
+      <Suspense fallback={<div className="min-h-dvh" />}>
         <Survey params={params} />
       </Suspense>
     </main>
@@ -22,13 +25,17 @@ async function Survey({ params }: { params: PageProps<"/encuesta/[slug]">["param
   // Voters never get a path to results from here: the admin shares the public results URL separately.
   if (survey.status === "closed") {
     return (
-      <>
-        <h1 className="text-3xl font-bold tracking-tight">{survey.title}</h1>
-        <p className="mt-4 text-zinc-600">{t.vote.closed}</p>
-      </>
+      <ThemeFrame theme={survey.theme}>
+        <h1 className="vb-heading text-center text-3xl">{survey.title}</h1>
+        <p className="mt-4 text-center text-vb-muted">{t.vote.closed}</p>
+      </ThemeFrame>
     );
   }
 
   const questions = await getQuestions(survey.id);
-  return <VoteForm slug={slug} title={survey.title} description={survey.description} questions={questions} />;
+  return (
+    <ThemeFrame theme={survey.theme}>
+      <VoteForm slug={slug} title={survey.title} description={survey.description} questions={questions} />
+    </ThemeFrame>
+  );
 }

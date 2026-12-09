@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { SurveyDraft } from "@/lib/survey-editor";
 import { routes } from "@/lib/routes";
 import { t } from "@/i18n";
+import { THEMES, THEME_IDS, type ThemeId } from "@/themes";
 
 const m = t.admin.editor;
 import { saveSurveyAction } from "../../actions";
@@ -63,6 +64,7 @@ export function SurveyEditor({
   const [slug, setSlug] = useState(initial.slug);
   const [slugTouched, setSlugTouched] = useState(surveyId !== null);
   const [description, setDescription] = useState(initial.description);
+  const [theme, setTheme] = useState<ThemeId>(initial.theme);
   const [questions, setQuestions] = useState<QuestionRow[]>(() =>
     initial.questions.length ? toRows(initial) : [blankQuestion()],
   );
@@ -78,6 +80,7 @@ export function SurveyEditor({
       title,
       slug,
       description,
+      theme,
       questions: questions.map((q) => ({
         id: q.id,
         text: q.text,
@@ -91,9 +94,9 @@ export function SurveyEditor({
     });
   }
 
-  const input = "w-full rounded-lg border border-zinc-300 px-3 py-2 focus:border-indigo-500 focus:outline-none";
+  const input = "w-full rounded-lg border border-vb-border px-3 py-2 focus:border-vb-primary focus:outline-none";
   const small =
-    "rounded-md px-2 py-1 text-sm text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent";
+    "rounded-md px-2 py-1 text-sm text-vb-muted hover:bg-vb-option-hover hover:text-vb-heading disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent";
 
   return (
     <div className="space-y-8">
@@ -103,7 +106,7 @@ export function SurveyEditor({
         </p>
       )}
 
-      <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5">
+      <section className="space-y-4 rounded-2xl border border-vb-border bg-white p-5">
         <label className="block">
           <span className="text-sm font-medium">{m.title}</span>
           <input
@@ -119,7 +122,7 @@ export function SurveyEditor({
         <label className="block">
           <span className="text-sm font-medium">{m.link}</span>
           <div className="flex items-center gap-1">
-            <span className="text-zinc-500">{routes.vote("")}</span>
+            <span className="text-vb-muted">{routes.vote("")}</span>
             <input
               className={input}
               value={slug}
@@ -131,7 +134,7 @@ export function SurveyEditor({
             />
           </div>
           {surveyId !== null && (
-            <span className="mt-1 block text-xs text-zinc-500">
+            <span className="mt-1 block text-xs text-vb-muted">
               {m.linkWarning}
             </span>
           )}
@@ -146,14 +149,43 @@ export function SurveyEditor({
             onChange={(e) => setDescription(e.target.value)}
           />
         </label>
+        <fieldset>
+          <legend className="text-sm font-medium">{m.theme}</legend>
+          <p className="text-xs text-vb-muted">{m.themeHint}</p>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            {THEME_IDS.map((id) => (
+              <label
+                key={id}
+                className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 has-focus-visible:ring-2 has-focus-visible:ring-vb-accent ${
+                  theme === id ? "border-vb-primary bg-vb-option-hover" : "border-vb-border hover:border-vb-primary"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="theme"
+                  value={id}
+                  checked={theme === id}
+                  onChange={() => setTheme(id)}
+                  className="sr-only"
+                />
+                <span className="flex -space-x-1" aria-hidden="true">
+                  {THEMES[id].swatches.map((c) => (
+                    <span key={c} className="h-6 w-6 rounded-full border border-black/15" style={{ background: c }} />
+                  ))}
+                </span>
+                <span className="font-medium">{THEMES[id].label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
       </section>
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">{m.questions}</h2>
         {questions.map((q, qi) => (
-          <div key={q.key} className="rounded-2xl border border-zinc-200 bg-white p-5">
+          <div key={q.key} className="rounded-2xl border border-vb-border bg-white p-5">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-zinc-400">{qi + 1}.</span>
+              <span className="font-semibold text-vb-muted">{qi + 1}.</span>
               <input
                 className={input}
                 value={q.text}
@@ -171,7 +203,7 @@ export function SurveyEditor({
             <ul className="mt-3 space-y-2 pl-6">
               {q.options.map((o, oi) => (
                 <li key={o.key} className="flex items-center gap-2">
-                  <span className="h-3 w-3 shrink-0 rounded-full border-2 border-zinc-300" />
+                  <span className="h-3 w-3 shrink-0 rounded-full border-2 border-vb-border" />
                   <input
                     className={`${input} py-1.5`}
                     value={o.label}
@@ -231,7 +263,7 @@ export function SurveyEditor({
         {!locked && (
           <button
             type="button"
-            className="w-full rounded-2xl border-2 border-dashed border-zinc-300 py-3 text-sm font-medium text-zinc-500 hover:border-zinc-400 hover:text-zinc-700"
+            className="w-full rounded-2xl border-2 border-dashed border-vb-border py-3 text-sm font-medium text-vb-muted hover:border-vb-primary hover:text-vb-heading"
             onClick={() =>
               // New questions reuse the last question's options: most "who is the most…" surveys share them.
               setQuestions((qs) => [...qs, blankQuestion(qs.at(-1)?.options.map((o) => o.label) ?? ["", ""])])
@@ -253,13 +285,13 @@ export function SurveyEditor({
           type="button"
           onClick={save}
           disabled={pending}
-          className="rounded-xl bg-indigo-600 px-6 py-2.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+          className="rounded-xl bg-vb-primary px-6 py-2.5 font-semibold text-vb-on-primary hover:bg-vb-primary-hover disabled:opacity-60"
         >
           {pending ? m.saving : surveyId === null ? m.create : m.save}
         </button>
         <Link
           href={surveyId === null ? routes.admin.home : routes.admin.survey(surveyId)}
-          className="text-sm text-zinc-500 hover:underline"
+          className="text-sm text-vb-muted hover:underline"
         >
           {t.common.cancel}
         </Link>

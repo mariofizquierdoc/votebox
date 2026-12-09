@@ -2,6 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { getDb, normalizeEmail, tx } from "./db";
 import { t } from "@/i18n";
+import { themeOrDefault, type ThemeId } from "@/themes";
 
 // node:sqlite is synchronous: every read awaits connection() first so it runs per request,
 // not once at build time (see Next docs: functions/connection "Synchronous database drivers").
@@ -15,6 +16,7 @@ export type Survey = {
   description: string | null;
   status: SurveyStatus;
   resultsPublic: boolean;
+  theme: ThemeId;
 };
 
 export type Question = {
@@ -42,6 +44,7 @@ function toSurvey(row: Row): Survey {
     description: row.description == null ? null : String(row.description),
     status: row.status as SurveyStatus,
     resultsPublic: Number(row.results_public) === 1,
+    theme: themeOrDefault(row.theme),
   };
 }
 

@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getResults, getSurveyById, getVoterStatus, type SurveyStatus } from "@/lib/data";
 import { changeStatus, deleteSurveyAction, resetVote, toggleResultsPublic } from "../../../actions";
 import { ConfirmButton } from "../../confirm-button";
-import { StatusBadge } from "../../status-badge";
+import { StatusBadge, ThemeBadge } from "../../status-badge";
 import { routes } from "@/lib/routes";
 import { formatNumber, formatPercent, t } from "@/i18n";
 
@@ -13,7 +13,7 @@ const m = t.admin.survey;
 
 export default function SurveyAdminPage({ params }: PageProps<"/admin/encuestas/[id]">) {
   return (
-    <Suspense fallback={<p className="text-zinc-500">{t.common.loading}</p>}>
+    <Suspense fallback={<p className="text-vb-muted">{t.common.loading}</p>}>
       <SurveyAdmin params={params} />
     </Suspense>
   );
@@ -36,16 +36,17 @@ async function SurveyAdmin({ params }: { params: PageProps<"/admin/encuestas/[id
   if (!survey) notFound();
   const [results, voters] = await Promise.all([getResults(survey.id), getVoterStatus(survey.id)]);
 
-  const btn = "rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-50";
+  const btn = "rounded-lg border border-vb-border bg-white px-3 py-1.5 text-sm font-medium hover:bg-vb-option-hover";
 
   return (
     <div className="space-y-10">
       <div>
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold">{survey.title}</h1>
+          <h1 className="text-2xl font-bold text-vb-heading">{survey.title}</h1>
           <StatusBadge status={survey.status} />
+          <ThemeBadge theme={survey.theme} />
         </div>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-vb-muted">
           {m.votingLink} <code>{routes.vote(survey.slug)}</code> · {m.resultsLink} <code>{routes.results(survey.slug)}</code>
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -73,7 +74,7 @@ async function SurveyAdmin({ params }: { params: PageProps<"/admin/encuestas/[id
           </form>
         </div>
         {survey.status === "draft" && (
-          <p className="mt-3 text-sm text-zinc-500">
+          <p className="mt-3 text-sm text-vb-muted">
             {m.draftHint}
           </p>
         )}
@@ -81,11 +82,11 @@ async function SurveyAdmin({ params }: { params: PageProps<"/admin/encuestas/[id
 
       <section>
         <h2 className="text-lg font-semibold">
-          {m.results} <span className="font-normal text-zinc-500">· {t.results.votes(results.totalResponses)}</span>
+          {m.results} <span className="font-normal text-vb-muted">· {t.results.votes(results.totalResponses)}</span>
         </h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {results.questions.map((q) => (
-            <div key={q.id} className="rounded-xl border border-zinc-200 bg-white p-4">
+            <div key={q.id} className="rounded-xl border border-vb-border bg-white p-4">
               <p className="font-medium">{q.text}</p>
               <table className="mt-2 w-full text-sm">
                 <tbody>
@@ -93,7 +94,7 @@ async function SurveyAdmin({ params }: { params: PageProps<"/admin/encuestas/[id
                     <tr key={o.id}>
                       <td className="py-0.5">{o.label}</td>
                       <td className="text-right tabular-nums">{formatNumber(o.votes)}</td>
-                      <td className="w-14 text-right tabular-nums text-zinc-500">
+                      <td className="w-14 text-right tabular-nums text-vb-muted">
                         {formatPercent(results.totalResponses ? o.votes / results.totalResponses : 0)}
                       </td>
                     </tr>
@@ -108,10 +109,10 @@ async function SurveyAdmin({ params }: { params: PageProps<"/admin/encuestas/[id
       <section className="grid gap-6 sm:grid-cols-2">
         <div>
           <h2 className="text-lg font-semibold">{m.voted(voters.voted.length)}</h2>
-          <p className="text-sm text-zinc-500">
+          <p className="text-sm text-vb-muted">
             {m.votedHint}
           </p>
-          <ul className="mt-3 divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white text-sm">
+          <ul className="mt-3 divide-y divide-vb-border rounded-xl border border-vb-border bg-white text-sm">
             {voters.voted.map((v) => (
               <li key={v.responseId} className="flex items-center gap-2 px-3 py-2">
                 <span className="flex-1 truncate">{v.name ? `${v.name} · ${v.email}` : v.email}</span>
@@ -125,14 +126,14 @@ async function SurveyAdmin({ params }: { params: PageProps<"/admin/encuestas/[id
                 </form>
               </li>
             ))}
-            {voters.voted.length === 0 && <li className="px-3 py-2 text-zinc-500">{m.noVotes}</li>}
+            {voters.voted.length === 0 && <li className="px-3 py-2 text-vb-muted">{m.noVotes}</li>}
           </ul>
         </div>
         <div>
           <h2 className="text-lg font-semibold">{m.notVoted(voters.notVoted.length)}</h2>
-          <ul className="mt-3 divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white text-sm">
+          <ul className="mt-3 divide-y divide-vb-border rounded-xl border border-vb-border bg-white text-sm">
             {voters.notVoted.map((v) => (
-              <li key={v.email} className="truncate px-3 py-2 text-zinc-600">
+              <li key={v.email} className="truncate px-3 py-2 text-vb-muted">
                 {v.name ? `${v.name} · ${v.email}` : v.email}
               </li>
             ))}

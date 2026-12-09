@@ -19,10 +19,10 @@ export function ImportForm() {
         required
         {...votersValidity}
         placeholder={m.placeholder}
-        className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm"
+        className="w-full rounded-lg border border-vb-border px-3 py-2 font-mono text-sm"
       />
-      <p className="text-xs text-zinc-500">{m.hint}</p>
-      <button disabled={pending} className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+      <p className="text-xs text-vb-muted">{m.hint}</p>
+      <button disabled={pending} className="rounded-lg bg-vb-primary px-4 py-2 text-sm font-semibold text-vb-on-primary hover:bg-vb-primary-hover disabled:opacity-60">
         {m.import}
       </button>
       {result && (
