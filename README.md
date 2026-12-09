@@ -5,7 +5,8 @@ email (checked against an allowlist) and vote once. Admins see totals and who ha
 picked what, and can reveal live results on a shareable page.
 
 **Stack:** Next.js 16 (App Router, Cache Components) · React 19 · Tailwind 4 · SQLite through Node's
-built-in `node:sqlite` (no native modules to compile). Requires **Node ≥ 22.13** (24 LTS recommended).
+built-in `node:sqlite` (no native modules to compile). Requires **Node 24 or later**. The scripts in
+`scripts/` also rely on Node running TypeScript directly.
 
 ## Local development
 
@@ -41,8 +42,20 @@ The database file is `data/votebox.db` (override with `DATABASE_PATH`). The sche
 
 Nginx proxies everything to `next start`. There's no separate static build, because Next serves its own assets.
 
+The app needs **Node 24 or later** on the instance. Check with `node -v`. If the instance has an older
+Node, there are two options:
+
+- **Upgrade the system Node to 24 (NodeSource).** This replaces Node for *every* app on the instance,
+  including Sala Libre, so first check that Sala Libre runs on Node 24.
+- **Install Node 24 for this app only** with a version manager such as `nvm` or `fnm`, and point
+  `ExecStart` below at that Node's `npm` (for example `/home/votebox/.nvm/versions/node/v24.x.x/bin/npm`).
+
 ```bash
+# Option 1, once, as root (Ubuntu/Debian): replaces the system-wide Node
+curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && apt-get install -y nodejs
+
 # on the instance, as the app user
+node -v   # must print v24.x or later
 git clone <repo> /srv/votebox && cd /srv/votebox
 npm ci && npm run build
 npm run -s hash-password -- "<admin password>" > .env.local

@@ -1,4 +1,4 @@
-// SQLite access via Node's built-in driver (node:sqlite, Node >= 22.13).
+// SQLite access via Node's built-in driver (node:sqlite, Node >= 24 required by this project).
 // Kept free of Next-specific imports and path aliases so scripts/ can import it with plain `node`.
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
