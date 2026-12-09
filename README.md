@@ -51,7 +51,7 @@ voting pages (email card, questions, thank-you, closed screen) and the public re
 home and 404 pages always use MEDEC (the `data-theme` on `<html>`).
 
 - **MEDEC** (default): white, navy, red; Montserrat, bold italic uppercase headings.
-- **Sunset Match Point**: dusk gradient, gold, Match Point green/lime; Cinzel headings, Great Vibes script.
+- **Match Point Sunset**: dusk gradient, gold, Match Point green/lime; Cinzel headings, Great Vibes script.
 
 Components never name a theme: they use token utilities (`bg-vb-surface`, `text-vb-muted`, `bg-vb-primary`,
 `vb-heading`, ...) mapped in `globals.css`, whose values come from `themes.css`.

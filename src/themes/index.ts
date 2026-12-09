@@ -16,7 +16,7 @@ export const THEMES = {
     swatches: ["#0B3D7A", "#E30B2F", "#FFFFFF"],
   },
   "sunset-match-point": {
-    label: "Sunset Match Point",
+    label: "Match Point Sunset",
     logo: "white",
     swatches: ["#7A4E6A", "#D8B25C", "#0E4A2B", "#C6E03A"],
   },

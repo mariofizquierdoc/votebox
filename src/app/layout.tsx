@@ -11,7 +11,7 @@ const montserrat = Montserrat({
   weight: ["400", "500", "600", "700", "800"],
   style: ["normal", "italic"],
 });
-// Sunset Match Point: serif capitals for headings ("SUNSET") and a script for accents ("Celebration").
+// Match Point Sunset: serif capitals for headings ("SUNSET") and a script for accents ("Celebration").
 const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: ["500", "600", "700"] });
 const greatVibes = Great_Vibes({ variable: "--font-great-vibes", subsets: ["latin"], weight: "400" });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
