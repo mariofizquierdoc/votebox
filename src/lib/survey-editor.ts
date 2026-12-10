@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { getDb, tx } from "./db";
 import { t } from "@/i18n";
 import { isThemeId, themeOrDefault, type ThemeId } from "@/themes";
-import { CLOSING_MESSAGE_MAX } from "./limits";
+import { CLOSING_MESSAGE_MAX, QUESTION_DESCRIPTION_MAX } from "./limits";
 
 const err = t.errors.editor;
 
@@ -22,6 +22,8 @@ export type SurveyDraft = {
   questions: {
     id?: number; // absent = new
     text: string;
+    /** Optional longer text below the heading. Text only, so editable after votes too. */
+    description: string;
     options: { id?: number; label: string }[];
   }[];
 };
@@ -39,7 +41,7 @@ export async function getSurveyDraft(
   if (!s) return null;
   const rows = db
     .prepare(
-      `SELECT q.id AS qid, q.text, o.id AS oid, o.label
+      `SELECT q.id AS qid, q.text, q.description, o.id AS oid, o.label
        FROM questions q LEFT JOIN options o ON o.question_id = q.id
        WHERE q.survey_id = ? ORDER BY q.position, q.id, o.position, o.id`,
     )
@@ -47,7 +49,10 @@ export async function getSurveyDraft(
   const questions = new Map<number, SurveyDraft["questions"][number]>();
   for (const r of rows) {
     const qid = Number(r.qid);
-    if (!questions.has(qid)) questions.set(qid, { id: qid, text: String(r.text), options: [] });
+    if (!questions.has(qid)) {
+      const description = r.description == null ? "" : String(r.description);
+      questions.set(qid, { id: qid, text: String(r.text), description, options: [] });
+    }
     if (r.oid != null) questions.get(qid)!.options.push({ id: Number(r.oid), label: String(r.label) });
   }
   const responses = Number(
@@ -66,6 +71,9 @@ export async function getSurveyDraft(
   };
 }
 
+/** Free text where line breaks matter: normalises them to \n and trims. */
+const multiline = (value: unknown): string => String(value ?? "").replace(/\r\n?/g, "\n").trim();
+
 /** Trims everything and checks the shape. Returns an error message or the cleaned draft. */
 function clean(input: SurveyDraft): SurveyDraft | string {
   const title = String(input.title ?? "").trim();
@@ -73,7 +81,7 @@ function clean(input: SurveyDraft): SurveyDraft | string {
   if (!title) return err.titleRequired;
   if (!SLUG_PATTERN.test(slug)) return err.slugInvalid;
   if (!isThemeId(input.theme)) return err.themeInvalid;
-  const closingMessage = String(input.closingMessage ?? "").replace(/\r\n?/g, "\n").trim();
+  const closingMessage = multiline(input.closingMessage);
   if (closingMessage.length > CLOSING_MESSAGE_MAX) return err.closingMessageTooLong(CLOSING_MESSAGE_MAX);
   if (!Array.isArray(input.questions) || input.questions.length === 0) return err.noQuestions;
 
@@ -81,6 +89,10 @@ function clean(input: SurveyDraft): SurveyDraft | string {
   for (const [i, q] of input.questions.entries()) {
     const text = String(q.text ?? "").trim();
     if (!text) return err.questionEmpty(i + 1);
+    const description = multiline(q.description);
+    if (description.length > QUESTION_DESCRIPTION_MAX) {
+      return err.questionDescriptionTooLong(i + 1, QUESTION_DESCRIPTION_MAX);
+    }
     const options = (Array.isArray(q.options) ? q.options : []).map((o) => ({
       id: o.id == null ? undefined : Number(o.id),
       label: String(o.label ?? "").trim(),
@@ -89,7 +101,7 @@ function clean(input: SurveyDraft): SurveyDraft | string {
     if (options.length < 2) return err.tooFewOptions(i + 1);
     const labels = new Set(options.map((o) => o.label.toLowerCase()));
     if (labels.size !== options.length) return err.duplicateOption(i + 1);
-    questions.push({ id: q.id == null ? undefined : Number(q.id), text, options });
+    questions.push({ id: q.id == null ? undefined : Number(q.id), text, description, options });
   }
   return {
     title,
@@ -152,8 +164,10 @@ export function saveSurvey(input: SurveyDraft, surveyId?: number): SaveResult {
       const delQ = db.prepare("DELETE FROM questions WHERE id = ?");
       for (const qid of removedQ) delQ.run(qid);
 
-      const insQ = db.prepare("INSERT INTO questions (survey_id, text, position) VALUES (?, ?, ?)");
-      const updQ = db.prepare("UPDATE questions SET text = ?, position = ? WHERE id = ?");
+      const insQ = db.prepare(
+        "INSERT INTO questions (survey_id, text, description, position) VALUES (?, ?, ?, ?)",
+      );
+      const updQ = db.prepare("UPDATE questions SET text = ?, description = ?, position = ? WHERE id = ?");
       const insO = db.prepare("INSERT INTO options (question_id, label, position) VALUES (?, ?, ?)");
       const updO = db.prepare("UPDATE options SET label = ?, position = ? WHERE id = ?");
       const delO = db.prepare("DELETE FROM options WHERE id = ?");
@@ -162,10 +176,10 @@ export function saveSurvey(input: SurveyDraft, surveyId?: number): SaveResult {
         let qid: number;
         let existingO = new Set<number>();
         if (q.id === undefined) {
-          qid = Number(insQ.run(id, q.text, qPos).lastInsertRowid);
+          qid = Number(insQ.run(id, q.text, q.description || null, qPos).lastInsertRowid);
         } else {
           qid = q.id;
-          updQ.run(q.text, qPos, qid);
+          updQ.run(q.text, q.description || null, qPos, qid);
           existingO = optionsOf(qid);
         }
         const keptO = new Set(q.options.flatMap((o) => (o.id === undefined ? [] : [o.id])));

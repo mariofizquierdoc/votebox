@@ -117,6 +117,10 @@ One card at a time, built for phones:
    hasn't voted). Errors show on that card and the email stays filled in.
 2. **One card per question**, with "2 de 5" and a progress bar. Tapping an option slides to the next question
    (CSS animation; reduced motion respected). "← Anterior" goes back to fix a mis-tap.
+   Each question is a short heading plus an optional **description** (`questions.description`, plain text, line
+   breaks kept, max 500 characters) shown under it in normal case. It also shows on the TV question slide (not
+   the countdown or the wall), the results page and the admin survey page. Editable after votes (decided
+   2026-12-10; migration 4).
 3. Tapping an option on the **last question** submits everything (re-validated on the server) and shows
    **only "¡Gracias por tu participación!"**: no links and no results. Below it, the survey's optional
    **closing message** (`surveys.closing_message`, plain text, line breaks kept, max 500 characters), set in the
