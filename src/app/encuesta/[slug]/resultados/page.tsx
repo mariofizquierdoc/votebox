@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getResults, getSurveyBySlug } from "@/lib/data";
+import { getResults, getSurveyBySlug, type ResultsFeed } from "@/lib/data";
 import { isAdmin } from "@/lib/auth";
 import { t } from "@/i18n";
 import { ThemeFrame } from "../../theme-frame";
@@ -20,9 +20,12 @@ export default function ResultsPage({ params }: PageProps<"/encuesta/[slug]/resu
 async function Results({ params }: { params: PageProps<"/encuesta/[slug]/resultados">["params"] }) {
   const { slug } = await params;
   const survey = await getSurveyBySlug(slug);
-  // Admins can preview results before making them public.
-  if (!survey || (!survey.resultsPublic && !(await isAdmin()))) notFound();
-  const initial = await getResults(survey.id);
+  if (!survey) notFound();
+  // Admins can preview results before making them public. While the TV presentation runs, everyone
+  // else sees "Mira la pantalla" (even if results are still private) and gets the results at the end.
+  const admin = await isAdmin();
+  if (!survey.resultsPublic && !survey.presenting && !admin) notFound();
+  const initial: ResultsFeed = survey.presenting && !admin ? { presenting: true } : await getResults(survey.id);
   return (
     <ThemeFrame theme={survey.theme} width="wide">
       <LiveResults slug={slug} title={survey.title} initial={initial} />

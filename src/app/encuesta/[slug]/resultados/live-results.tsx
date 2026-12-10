@@ -1,33 +1,48 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Results } from "@/lib/data";
+import type { Results, ResultsFeed } from "@/lib/data";
 import { routes } from "@/lib/routes";
 import { formatNumber, formatPercent, t } from "@/i18n";
 import { SurveyTitle } from "../../survey-title";
 
 const POLL_MS = 4000;
 
-export function LiveResults({ slug, title, initial }: { slug: string; title: string; initial: Results }) {
-  const [results, setResults] = useState(initial);
-  // Bars start at 0 and animate to their values on first paint.
-  const [mounted, setMounted] = useState(false);
+export function LiveResults({ slug, title, initial }: { slug: string; title: string; initial: ResultsFeed }) {
+  const [feed, setFeed] = useState<ResultsFeed>(initial);
 
   useEffect(() => {
-    const raf = requestAnimationFrame(() => setMounted(true));
     const timer = setInterval(async () => {
       try {
         const res = await fetch(routes.api.results(slug), { cache: "no-store" });
-        if (res.ok) setResults(await res.json());
+        if (res.ok) setFeed(await res.json());
       } catch {
         // Offline or server restarting: keep the last results and try again on the next tick.
       }
     }, POLL_MS);
-    return () => {
-      cancelAnimationFrame(raf);
-      clearInterval(timer);
-    };
+    return () => clearInterval(timer);
   }, [slug]);
+
+  // While the TV presentation runs, phones wait; the results arrive when it reaches the winners wall.
+  if (feed.presenting) {
+    return (
+      <div className="py-10 text-center">
+        <SurveyTitle title={title} className="text-3xl sm:text-4xl" />
+        <p className="vb-thanks mt-10">{t.presentation.watchScreen}</p>
+        <p className="mt-4 text-vb-muted">{t.presentation.watchScreenHint}</p>
+      </div>
+    );
+  }
+  return <ResultBars title={title} results={feed} />;
+}
+
+function ResultBars({ title, results }: { title: string; results: Results }) {
+  // Bars start at 0 and animate to their values on first paint (also right after the presentation ends).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   return (
     <div>

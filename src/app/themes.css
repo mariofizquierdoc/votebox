@@ -182,6 +182,61 @@
   overflow-wrap: anywhere;
 }
 
+/* ---------- TV presentation (admin/presentar). Sized in vw/vh so it fills a 16:9 screen. ---------- */
+.vb-present-title {
+  font-size: clamp(2.5rem, 6vw, 7rem);
+  line-height: 1.1;
+}
+.vb-present-question {
+  font-size: clamp(2rem, 5vw, 6rem);
+  line-height: 1.15;
+}
+/* Winner name: heading font in the winner color; Sunset uses the gold script, like "Celebration". */
+.vb-present-winner {
+  color: var(--vb-winner-text);
+}
+[data-theme="sunset-match-point"] .vb-present-winner {
+  font-family: var(--vb-font-script);
+  font-weight: 400;
+  font-size: 1.35em;
+  line-height: 1;
+}
+.vb-present-winner-row {
+  transform: scale(1.06);
+  transform-origin: center;
+}
+.vb-present-wall-title {
+  font-family: var(--vb-font-heading);
+  font-style: var(--vb-heading-style);
+  font-weight: var(--vb-heading-weight);
+  text-transform: var(--vb-heading-transform);
+  letter-spacing: var(--vb-heading-tracking);
+  color: var(--vb-heading);
+  font-size: clamp(2rem, 4.5vw, 5rem);
+}
+[data-theme="sunset-match-point"] .vb-present-wall-title {
+  font-family: var(--vb-font-script);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--vb-script);
+  font-size: clamp(3rem, 7vw, 8rem);
+}
+.vb-present-card {
+  background: var(--vb-surface);
+  border: 1px solid var(--vb-border);
+}
+@keyframes vb-pulse {
+  50% { opacity: 0.45; }
+}
+.vb-present-pulse {
+  animation: vb-pulse 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vb-present-pulse { animation: none; }
+  .vb-present-winner-row { transform: none; }
+}
+
 /* Sunset: a tennis ball on the tip of the progress bar. It rolls forward as the bar grows (one and a half
    turns across the whole bar) and back when going back. Drawn with gradients: lime felt plus the two
    white curved seams. */

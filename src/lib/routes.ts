@@ -9,6 +9,7 @@ export const routes = {
     newSurvey: "/admin/encuestas/nueva",
     survey: (id: number) => `/admin/encuestas/${id}`,
     editSurvey: (id: number) => `/admin/encuestas/${id}/editar`,
+    present: (id: number) => `/admin/presentar/${id}`,
     voters: "/admin/votantes",
   },
   api: {

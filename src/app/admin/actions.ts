@@ -5,8 +5,10 @@ import { redirect } from "next/navigation";
 import { endSession, requireAdmin, startSession, verifyPassword } from "@/lib/auth";
 import {
   deleteResponse,
+  finishPresentation,
   importVoters,
   removeVoter,
+  setPresenting,
   setResultsPublic,
   setSurveyStatus,
   type SurveyStatus,
@@ -46,6 +48,28 @@ export async function changeStatus(surveyId: number, status: SurveyStatus): Prom
 export async function toggleResultsPublic(surveyId: number, value: boolean): Promise<void> {
   await requireAdmin();
   setResultsPublic(surveyId, value);
+  revalidatePath("/", "layout");
+}
+
+// TV presentation: while it runs, the public results link shows "Mira la pantalla".
+
+export async function startPresentation(surveyId: number): Promise<void> {
+  await requireAdmin();
+  setPresenting(surveyId, true);
+  revalidatePath("/", "layout");
+}
+
+/** For a host who quits halfway: phones go back to the normal results rules. */
+export async function endPresentation(surveyId: number): Promise<void> {
+  await requireAdmin();
+  setPresenting(surveyId, false);
+  revalidatePath("/", "layout");
+}
+
+/** The TV reached the winners wall: end the presentation and make the results public. */
+export async function finishPresentationAction(surveyId: number): Promise<void> {
+  await requireAdmin();
+  finishPresentation(surveyId);
   revalidatePath("/", "layout");
 }
 

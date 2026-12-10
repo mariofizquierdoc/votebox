@@ -3,7 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { getResults, getSurveyById, getVoterStatus, type SurveyStatus } from "@/lib/data";
-import { changeStatus, deleteSurveyAction, resetVote, toggleResultsPublic } from "../../../actions";
+import {
+  changeStatus,
+  deleteSurveyAction,
+  endPresentation,
+  resetVote,
+  toggleResultsPublic,
+} from "../../../actions";
 import { ConfirmButton } from "../../confirm-button";
 import { CopyLink } from "../../copy-link";
 import { StatusBadge, ThemeBadge } from "../../status-badge";
@@ -71,6 +77,9 @@ async function SurveyAdmin({ params }: { params: PageProps<"/admin/encuestas/[id
           <Link href={routes.results(survey.slug)} className={btn} target="_blank">
             {survey.resultsPublic ? m.openResults : m.previewResults}
           </Link>
+          <Link href={routes.admin.present(survey.id)} className={btn} target="_blank">
+            {m.present}
+          </Link>
           <Link href={routes.admin.editSurvey(survey.id)} className={btn}>
             {m.edit}
           </Link>
@@ -83,6 +92,14 @@ async function SurveyAdmin({ params }: { params: PageProps<"/admin/encuestas/[id
             </ConfirmButton>
           </form>
         </div>
+        {survey.presenting && (
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            <span className="flex-1">{m.presentingNow}</span>
+            <form action={endPresentation.bind(null, survey.id)}>
+              <button className={btn}>{m.endPresentation}</button>
+            </form>
+          </div>
+        )}
         {survey.status === "draft" && (
           <p className="mt-3 text-sm text-vb-muted">
             {m.draftHint}

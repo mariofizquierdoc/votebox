@@ -39,6 +39,18 @@ export const es = {
     live: "se actualiza en vivo",
   },
 
+  // TV presentation (admin) and the phones' waiting screen.
+  presentation: {
+    votes: (n: number) => (n === 1 ? "1 voto" : `${n} votos`),
+    start: "Presiona → para comenzar",
+    question: (i: number, n: number) => `Pregunta ${i} de ${n}`,
+    noVotes: "Todavía no hay votos",
+    winnersTitle: "Los ganadores",
+    keysHint: "← → para moverte · F pantalla completa",
+    watchScreen: "Mira la pantalla 📺",
+    watchScreenHint: "Los resultados aparecerán aquí al final.",
+  },
+
   status: {
     draft: "Borrador",
     open: "Abierta",
@@ -81,6 +93,9 @@ export const es = {
       openResults: "Abrir página de resultados ↗",
       previewResults: "Vista previa de resultados ↗",
       edit: "Editar preguntas",
+      present: "Presentar en pantalla ↗",
+      presentingNow: "Presentación en curso: los teléfonos muestran «Mira la pantalla» hasta llegar a los ganadores.",
+      endPresentation: "Terminar presentación",
       delete: "Eliminar encuesta",
       confirmDelete: (title: string, votes: number) =>
         `¿Eliminar "${title}" y ${votes === 1 ? "su voto" : `sus ${votes} votos`}? Esto no se puede deshacer.`,
