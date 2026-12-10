@@ -18,6 +18,8 @@ export type Survey = {
   closingMessage: string | null;
   status: SurveyStatus;
   resultsPublic: boolean;
+  /** The admin is running the TV presentation: the public results link waits ("Mira la pantalla"). */
+  presenting: boolean;
   theme: ThemeId;
 };
 
@@ -36,6 +38,9 @@ export type Results = {
   }[];
 };
 
+/** What the polled results feed returns: totals, or only "presenting" while the TV reveal runs. */
+export type ResultsFeed = (Results & { presenting?: false }) | { presenting: true };
+
 type Row = Record<string, unknown>;
 
 function toSurvey(row: Row): Survey {
@@ -47,6 +52,7 @@ function toSurvey(row: Row): Survey {
     closingMessage: row.closing_message == null ? null : String(row.closing_message),
     status: row.status as SurveyStatus,
     resultsPublic: Number(row.results_public) === 1,
+    presenting: Number(row.presenting) === 1,
     theme: themeOrDefault(row.theme),
   };
 }
@@ -244,6 +250,15 @@ export function setSurveyStatus(surveyId: number, status: SurveyStatus): void {
 
 export function setResultsPublic(surveyId: number, value: boolean): void {
   getDb().prepare("UPDATE surveys SET results_public = ? WHERE id = ?").run(value ? 1 : 0, surveyId);
+}
+
+export function setPresenting(surveyId: number, value: boolean): void {
+  getDb().prepare("UPDATE surveys SET presenting = ? WHERE id = ?").run(value ? 1 : 0, surveyId);
+}
+
+/** The TV reached the winners wall: phones stop waiting and see the full results. */
+export function finishPresentation(surveyId: number): void {
+  getDb().prepare("UPDATE surveys SET presenting = 0, results_public = 1 WHERE id = ?").run(surveyId);
 }
 
 // ---------- Admin: voter allowlist ----------

@@ -156,6 +156,18 @@ Per-survey themes (MEDEC, Match Point Sunset) on branch `feat/survey-themes`.
 Admin survey page shows the full voting and results links (site address taken from the admin's browser, so
 nothing to configure) with a "Copiar enlace" button each (2026-12-10).
 
+## Presentation mode (decided 2026-12-10)
+A big reveal on a TV at the event, after voting closes. Admin only: "Presentar en pantalla" on the admin survey
+page opens `/admin/presentar/:id` (full screen, survey theme, no admin header).
+- Presenter-controlled: → / space / PageDown / Enter (or a clicker, or clicking the right half) moves on,
+  ← / PageUp goes back, F full screen, Home back to the start.
+- Steps: intro (title, vote count) → per question: the question alone, then a countdown that reveals options from
+  last place to first (bars + percent only; tied winners together), the winner last with 🏆 and confetti →
+  winners wall (one card per question). A question's ranking freezes when its countdown starts.
+- Phones: opening the presentation sets `surveys.presenting` (migration 3). While it's set, the public results
+  link shows "Mira la pantalla" (even if results are private) and the results feed returns no numbers. Reaching
+  the winners wall clears it **and makes results public**, so phones switch to the full results by themselves.
+  The admin page shows "Terminar presentación" for a host who quits halfway.
+
 ## Next steps
-1. Presentation mode for results (full screen, one question at a time, racing bars, winner reveal).
-2. Deploy to Lightsail.
+1. Deploy to Lightsail.

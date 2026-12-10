@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS surveys (
   status         TEXT NOT NULL DEFAULT 'draft'
                  CHECK (status IN ('draft', 'open', 'closed', 'archived')),
   results_public INTEGER NOT NULL DEFAULT 0,
+  -- 1 while the admin runs the TV presentation: the public results link shows "Mira la pantalla".
+  presenting     INTEGER NOT NULL DEFAULT 0,
   -- Visual theme id (src/themes/index.ts). Validated in code, so new themes need no migration.
   theme          TEXT NOT NULL DEFAULT 'medec',
   created_at     TEXT NOT NULL DEFAULT (datetime('now'))
@@ -77,6 +79,12 @@ const MIGRATIONS: ((db: DatabaseSync) => void)[] = [
   (db) => {
     if (!hasColumn(db, "surveys", "closing_message")) {
       db.exec("ALTER TABLE surveys ADD COLUMN closing_message TEXT");
+    }
+  },
+  // 3: TV presentation in progress
+  (db) => {
+    if (!hasColumn(db, "surveys", "presenting")) {
+      db.exec("ALTER TABLE surveys ADD COLUMN presenting INTEGER NOT NULL DEFAULT 0");
     }
   },
 ];
