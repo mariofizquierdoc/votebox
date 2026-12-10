@@ -169,5 +169,9 @@ page opens `/admin/presentar/:id` (full screen, survey theme, no admin header).
   the winners wall clears it **and makes results public**, so phones switch to the full results by themselves.
   The admin page shows "Terminar presentación" for a host who quits halfway.
 
-## Next steps
-1. Deploy to Lightsail.
+## Deploy (decided 2026-12-10)
+The server uses a releases layout (`/srv/votebox/releases/<timestamp>`, `current` link, `shared/.env.local`,
+`data/`, `backups/`), not the single folder the README first described. Updates go through `scripts/deploy.sh`,
+installed as `/usr/local/bin/votebox-deploy` and run as `ubuntu`: builds a new release while the old one runs,
+backs up the database, switches and restarts, rolls back by itself if the app doesn't answer, keeps 3 releases.
+`votebox-deploy --rollback` goes back one release. See the README.

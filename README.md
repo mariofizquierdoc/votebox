@@ -73,18 +73,40 @@ Node, there are two options:
 - **Upgrade the system Node to 24 (NodeSource).** This replaces Node for *every* app on the instance,
   including Sala Libre, so first check that Sala Libre runs on Node 24.
 - **Install Node 24 for this app only** with a version manager such as `nvm` or `fnm`, and point
-  `ExecStart` below at that Node's `npm` (for example `/home/votebox/.nvm/versions/node/v24.x.x/bin/npm`).
+  `ExecStart` below at that Node (for example `/home/votebox/.nvm/versions/node/v24.x.x/bin/node`).
+
+The server uses a **releases layout**: each deploy is a fresh checkout next to the live one, and a `current`
+link points at the live release. The database and `.env.local` live outside the releases, so they survive them.
+
+```
+/srv/votebox/
+  releases/<timestamp>/   one git checkout per deploy (the last 3 are kept)
+  current -> releases/…   what the service runs
+  shared/.env.local       linked into every release
+  data/votebox.db         the database (DATABASE_PATH must be this absolute path)
+  backups/                nightly backups and a copy taken before each deploy
+```
+
+First setup, once:
 
 ```bash
-# Option 1, once, as root (Ubuntu/Debian): replaces the system-wide Node
+# Option 1, as root (Ubuntu/Debian): replaces the system-wide Node
 curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && apt-get install -y nodejs
 
-# on the instance, as the app user
+# as the app user (votebox), who needs read access to the GitHub repo (e.g. a deploy key)
 node -v   # must print v24.x or later
-git clone <repo> /srv/votebox && cd /srv/votebox
+mkdir -p /srv/votebox/{releases,shared,data,backups}
+R=/srv/votebox/releases/$(date +%Y%m%d-%H%M%S)
+git clone <repo> "$R" && cd "$R"
+npm run -s hash-password -- "<admin password>" > /srv/votebox/shared/.env.local
+echo "DATABASE_PATH=/srv/votebox/data/votebox.db" >> /srv/votebox/shared/.env.local
+chmod 600 /srv/votebox/shared/.env.local
+ln -s /srv/votebox/shared/.env.local .env.local
 npm ci && npm run build
-npm run -s hash-password -- "<admin password>" > .env.local
-echo "DATABASE_PATH=/srv/votebox/data/votebox.db" >> .env.local
+ln -sfn "$R" /srv/votebox/current
+
+# as a sudo user (ubuntu): install the deploy script
+sudo install -m 755 "$R/scripts/deploy.sh" /usr/local/bin/votebox-deploy
 ```
 
 `/etc/systemd/system/votebox.service`:
@@ -96,14 +118,33 @@ After=network.target
 
 [Service]
 User=votebox
-WorkingDirectory=/srv/votebox
-Environment=NODE_ENV=production PORT=3100 HOSTNAME=127.0.0.1
-ExecStart=/usr/bin/npm start
+WorkingDirectory=/srv/votebox/current
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /srv/votebox/current/node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100
 Restart=always
 
 [Install]
 WantedBy=multi-user.target
 ```
+
+### Updating: `votebox-deploy`
+
+Run as `ubuntu` (or any user with sudo); app files are written as `votebox`, only the restart uses sudo:
+
+```bash
+votebox-deploy              # deploy the latest main
+votebox-deploy <branch|tag> # deploy another branch or tag
+votebox-deploy --rollback   # switch back to the previous release
+```
+
+A deploy clones into a new release, links `.env.local`, runs `npm ci` and `npm run build` while the live site
+keeps running, backs up the database to `backups/pre-deploy-<timestamp>.db`, then switches `current` and
+restarts the service (a few seconds' downtime). If the app doesn't answer on port 3100 within 30 s, it
+switches back to the previous release by itself. A failed clone or build changes nothing. Database migrations
+run when the new release starts; they only add columns, so an older release still runs after a rollback.
+
+The script lives in the repo (`scripts/deploy.sh`). After changing it, install it again with the
+`sudo install` line above, from the new release (`/srv/votebox/current/scripts/deploy.sh`).
 
 Nginx server block (TLS through certbot as usual):
 
