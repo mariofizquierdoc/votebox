@@ -168,6 +168,9 @@ page opens `/admin/presentar/:id` (full screen, survey theme, no admin header).
 - Steps: intro (title, vote count) → per question: the question alone, then a countdown that reveals options from
   last place to first (bars + percent only; tied winners together), the winner last with 🏆 and confetti →
   winners wall (one card per question). A question's ranking freezes when its countdown starts.
+  On the countdown the winner's name sits on its own line, centered and large above its bar (room for long
+  names and the Sunset script's swashes); other names sit left of their bars and wrap instead of "…"
+  (decided 2026-12-10).
 - Phones: opening the presentation sets `surveys.presenting` (migration 3). While it's set, the public results
   link shows "Mira la pantalla" (even if results are private) and the results feed returns no numbers. Reaching
   the winners wall clears it **and makes results public**, so phones switch to the full results by themselves.
