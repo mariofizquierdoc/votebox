@@ -210,6 +210,11 @@ export function Presentation({
           <div className="m-auto max-w-[80vw] text-center">
             <p className="text-[clamp(1rem,1.6vw,1.75rem)] text-vb-muted">{m.question(step.q + 1, questions.length)}</p>
             <h1 className="vb-heading vb-present-question mt-[3vh]">{questions[step.q].text}</h1>
+            {questions[step.q].description && (
+              <p className="vb-question-desc mx-auto mt-[4vh] max-w-[70vw] text-[clamp(1.1rem,2vw,2.25rem)]">
+                {questions[step.q].description}
+              </p>
+            )}
           </div>
         )}
 

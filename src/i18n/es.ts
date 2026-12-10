@@ -128,6 +128,7 @@ export const es = {
       themeHint: "Cambia los colores y tipografías que ven los votantes y la página de resultados. Se puede cambiar en cualquier momento.",
       questions: "Preguntas",
       questionPlaceholder: "¿Quién toma más café?",
+      questionDescriptionPlaceholder: "Descripción (opcional): se muestra debajo de la pregunta, en letra normal.",
       deleteQuestion: "Eliminar pregunta",
       optionPlaceholder: (n: number) => `Opción ${n}`,
       deleteOption: "Eliminar opción",
@@ -176,6 +177,8 @@ export const es = {
       duplicateOption: (i: number) => `La pregunta ${i} tiene la misma opción dos veces.`,
       themeInvalid: "Elige un tema válido.",
       closingMessageTooLong: (max: number) => `El mensaje final no puede tener más de ${max} caracteres.`,
+      questionDescriptionTooLong: (i: number, max: number) =>
+        `La descripción de la pregunta ${i} no puede tener más de ${max} caracteres.`,
       slugTaken: (slug: string) => `El enlace "${slug}" ya lo usa otra encuesta.`,
       changedElsewhere: "La encuesta cambió en otra pestaña o ventana. Recarga la página.",
       lockedQuestions:

@@ -182,6 +182,15 @@
   overflow-wrap: anywhere;
 }
 
+/* Optional description under a question heading: body font, normal case, in --vb-muted (readable on
+   both themes' cards); line breaks typed by the admin are kept. Size comes from the caller. */
+.vb-question-desc {
+  color: var(--vb-muted);
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- TV presentation (admin/presentar). Sized in vw/vh so it fills a 16:9 screen. ---------- */
 .vb-present-title {
   font-size: clamp(2.5rem, 6vw, 7rem);

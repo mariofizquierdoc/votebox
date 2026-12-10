@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import type { SurveyDraft } from "@/lib/survey-editor";
 import { routes } from "@/lib/routes";
-import { CLOSING_MESSAGE_MAX } from "@/lib/limits";
+import { CLOSING_MESSAGE_MAX, QUESTION_DESCRIPTION_MAX } from "@/lib/limits";
 import { t } from "@/i18n";
 import { THEMES, THEME_IDS, type ThemeId } from "@/themes";
 
@@ -13,7 +13,7 @@ import { saveSurveyAction } from "../../actions";
 
 // Local editing state: every row gets a client-only key so React keeps inputs stable while reordering.
 type OptionRow = { key: string; id?: number; label: string };
-type QuestionRow = { key: string; id?: number; text: string; options: OptionRow[] };
+type QuestionRow = { key: string; id?: number; text: string; description: string; options: OptionRow[] };
 
 let nextKey = 0;
 const newKey = () => `k${nextKey++}`;
@@ -22,11 +22,13 @@ const toRows = (d: SurveyDraft): QuestionRow[] =>
     key: newKey(),
     id: q.id,
     text: q.text,
+    description: q.description,
     options: q.options.map((o) => ({ key: newKey(), id: o.id, label: o.label })),
   }));
 const blankQuestion = (labels: string[] = ["", ""]): QuestionRow => ({
   key: newKey(),
   text: "",
+  description: "",
   options: labels.map((label) => ({ key: newKey(), label })),
 });
 
@@ -87,6 +89,7 @@ export function SurveyEditor({
       questions: questions.map((q) => ({
         id: q.id,
         text: q.text,
+        description: q.description,
         options: q.options.map((o) => ({ id: o.id, label: o.label })),
       })),
     };
@@ -216,6 +219,24 @@ export function SurveyEditor({
                 onClick={() => setQuestions((qs) => move(qs, qi, qi + 1))}>↓</button>
               <button type="button" className={small} disabled={locked || questions.length === 1} title={m.deleteQuestion}
                 onClick={() => setQuestions((qs) => qs.filter((_, i) => i !== qi))}>✕</button>
+            </div>
+
+            {/* Same left edge as the question input; right edge stops before the ↑ ↓ ✕ buttons. */}
+            <div className="mt-2 pl-6 pr-[6.25rem]">
+              <textarea
+                className={`${input} block text-sm`}
+                rows={2}
+                maxLength={QUESTION_DESCRIPTION_MAX}
+                value={q.description}
+                placeholder={m.questionDescriptionPlaceholder}
+                aria-label={m.questionDescriptionPlaceholder}
+                onChange={(e) => updateQuestion(qi, (x) => ({ ...x, description: e.target.value }))}
+              />
+              {q.description && (
+                <span className="mt-1 block text-right text-xs tabular-nums text-vb-muted">
+                  {m.charCount(q.description.length, QUESTION_DESCRIPTION_MAX)}
+                </span>
+              )}
             </div>
 
             <ul className="mt-3 space-y-2 pl-6">

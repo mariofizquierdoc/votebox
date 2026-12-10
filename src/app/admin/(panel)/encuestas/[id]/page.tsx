@@ -115,6 +115,11 @@ async function SurveyAdmin({ params }: { params: PageProps<"/admin/encuestas/[id
           {results.questions.map((q) => (
             <div key={q.id} className="rounded-xl border border-vb-border bg-white p-4">
               <p className="font-medium">{q.text}</p>
+              {q.description && (
+                <p className="mt-0.5 whitespace-pre-line text-sm text-vb-muted [overflow-wrap:anywhere]">
+                  {q.description}
+                </p>
+              )}
               <table className="mt-2 w-full text-sm">
                 <tbody>
                   {q.options.map((o) => (

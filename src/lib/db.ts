@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS questions (
   id        INTEGER PRIMARY KEY,
   survey_id INTEGER NOT NULL REFERENCES surveys(id) ON DELETE CASCADE,
   text      TEXT NOT NULL,
+  -- Optional longer text shown below the question heading.
+  description TEXT,
   position  INTEGER NOT NULL
 );
 
@@ -85,6 +87,12 @@ const MIGRATIONS: ((db: DatabaseSync) => void)[] = [
   (db) => {
     if (!hasColumn(db, "surveys", "presenting")) {
       db.exec("ALTER TABLE surveys ADD COLUMN presenting INTEGER NOT NULL DEFAULT 0");
+    }
+  },
+  // 4: optional description per question
+  (db) => {
+    if (!hasColumn(db, "questions", "description")) {
+      db.exec("ALTER TABLE questions ADD COLUMN description TEXT");
     }
   },
 ];

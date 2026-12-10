@@ -174,7 +174,17 @@ export function VoteForm({
             <h2 ref={headingRef} tabIndex={-1} id="question" className="vb-heading text-2xl outline-none">
               {question.text}
             </h2>
-            <div role="radiogroup" aria-labelledby="question" className="mt-6 grid gap-3">
+            {question.description && (
+              <p id="question-desc" className="vb-question-desc mt-3 text-lg">
+                {question.description}
+              </p>
+            )}
+            <div
+              role="radiogroup"
+              aria-labelledby="question"
+              aria-describedby={question.description ? "question-desc" : undefined}
+              className="mt-6 grid gap-3"
+            >
               {question.options.map((o) => {
                 const selected = answers.get(question.id) === o.id;
                 return (

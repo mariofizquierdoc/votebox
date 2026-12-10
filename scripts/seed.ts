@@ -13,7 +13,11 @@ const surveys = [
     description: "Vota por tus compañeros. ¡Los resultados se revelan en la fiesta!",
     closingMessage: "Los resultados se anuncian en la fiesta de fin de año.",
     theme: "medec",
-    questions: ["¿Quién toma más café?", "¿Quién come más?", "¿Quién siempre llega tarde a las reuniones?"],
+    questions: [
+      ["¿Quién toma más café?", "Para quien vive pegado a la cafetera.\nUna taza nunca es suficiente."],
+      ["¿Quién come más?"],
+      ["¿Quién siempre llega tarde a las reuniones?"],
+    ],
   },
   {
     slug: "sunset-match-point",
@@ -21,7 +25,14 @@ const surveys = [
     description: "Nos ganamos este momento. ¡Vota por los campeones del 2026!",
     closingMessage: "¡Nos vemos en la fiesta!\nLos ganadores se anuncian al final de la noche.",
     theme: "sunset-match-point",
-    questions: ["¿Quién fue el MVP del 2026?", "¿Quién se lleva el premio a mejor outfit?", "¿Quién será el alma de la fiesta?"],
+    questions: [
+      [
+        "El ace del buen humor",
+        "Para quien siempre tiene una ocurrencia o un chiste bajo la manga. Su especialidad es sacar sonrisas y convertir cualquier momento en una buena anécdota.",
+      ],
+      ["¿Quién se lleva el premio a mejor outfit?"],
+      ["¿Quién será el alma de la fiesta?"],
+    ],
   },
 ];
 const voters = [
@@ -37,7 +48,9 @@ tx(db, () => {
   const addSurvey = db.prepare(
     "INSERT INTO surveys (slug, title, description, closing_message, theme, status) VALUES (?, ?, ?, ?, ?, 'open')",
   );
-  const addQuestion = db.prepare("INSERT INTO questions (survey_id, text, position) VALUES (?, ?, ?)");
+  const addQuestion = db.prepare(
+    "INSERT INTO questions (survey_id, text, description, position) VALUES (?, ?, ?, ?)",
+  );
   const addOption = db.prepare("INSERT INTO options (question_id, label, position) VALUES (?, ?, ?)");
 
   for (const survey of surveys) {
@@ -52,8 +65,8 @@ tx(db, () => {
       survey.closingMessage,
       survey.theme,
     );
-    survey.questions.forEach((text, qi) => {
-      const { lastInsertRowid: questionId } = addQuestion.run(surveyId, text, qi);
+    survey.questions.forEach(([text, description], qi) => {
+      const { lastInsertRowid: questionId } = addQuestion.run(surveyId, text, description ?? null, qi);
       people.forEach((label, oi) => addOption.run(questionId, label, oi));
     });
     console.log(`Created survey "${survey.title}" (${survey.theme}) → ${routes.vote(survey.slug)}`);

@@ -57,6 +57,7 @@ function ResultBars({ title, results }: { title: string; results: Results }) {
           return (
             <section key={q.id}>
               <h2 className="vb-heading text-xl sm:text-2xl">{q.text}</h2>
+              {q.description && <p className="vb-question-desc mt-1 text-sm">{q.description}</p>}
               <ul className="mt-4 space-y-3">
                 {q.options.map((o) => {
                   const ratio = results.totalResponses ? o.votes / results.totalResponses : 0;

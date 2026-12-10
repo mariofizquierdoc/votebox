@@ -26,6 +26,8 @@ export type Survey = {
 export type Question = {
   id: number;
   text: string;
+  /** Optional longer text shown below the question heading. */
+  description: string | null;
   options: { id: number; label: string }[];
 };
 
@@ -34,6 +36,7 @@ export type Results = {
   questions: {
     id: number;
     text: string;
+    description: string | null;
     options: { id: number; label: string; votes: number }[];
   }[];
 };
@@ -56,6 +59,8 @@ function toSurvey(row: Row): Survey {
     theme: themeOrDefault(row.theme),
   };
 }
+
+const descriptionOf = (row: Row): string | null => (row.description == null ? null : String(row.description));
 
 // ---------- Surveys ----------
 
@@ -86,7 +91,7 @@ export async function getQuestions(surveyId: number): Promise<Question[]> {
   await connection();
   const rows = getDb()
     .prepare(
-      `SELECT q.id AS qid, q.text, o.id AS oid, o.label
+      `SELECT q.id AS qid, q.text, q.description, o.id AS oid, o.label
        FROM questions q JOIN options o ON o.question_id = q.id
        WHERE q.survey_id = ?
        ORDER BY q.position, q.id, o.position, o.id`,
@@ -95,7 +100,7 @@ export async function getQuestions(surveyId: number): Promise<Question[]> {
   const byId = new Map<number, Question>();
   for (const r of rows) {
     const qid = Number(r.qid);
-    if (!byId.has(qid)) byId.set(qid, { id: qid, text: String(r.text), options: [] });
+    if (!byId.has(qid)) byId.set(qid, { id: qid, text: String(r.text), description: descriptionOf(r), options: [] });
     byId.get(qid)!.options.push({ id: Number(r.oid), label: String(r.label) });
   }
   return [...byId.values()];
@@ -108,7 +113,7 @@ export async function getResults(surveyId: number): Promise<Results> {
   const total = db.prepare("SELECT COUNT(*) AS n FROM responses WHERE survey_id = ?").get(surveyId);
   const rows = db
     .prepare(
-      `SELECT q.id AS qid, q.text, o.id AS oid, o.label, COUNT(a.option_id) AS votes
+      `SELECT q.id AS qid, q.text, q.description, o.id AS oid, o.label, COUNT(a.option_id) AS votes
        FROM questions q
        JOIN options o ON o.question_id = q.id
        LEFT JOIN answers a ON a.option_id = o.id
@@ -120,7 +125,7 @@ export async function getResults(surveyId: number): Promise<Results> {
   const byId = new Map<number, Results["questions"][number]>();
   for (const r of rows) {
     const qid = Number(r.qid);
-    if (!byId.has(qid)) byId.set(qid, { id: qid, text: String(r.text), options: [] });
+    if (!byId.has(qid)) byId.set(qid, { id: qid, text: String(r.text), description: descriptionOf(r), options: [] });
     byId.get(qid)!.options.push({ id: Number(r.oid), label: String(r.label), votes: Number(r.votes) });
   }
   return { totalResponses: Number(total?.n ?? 0), questions: [...byId.values()] };
