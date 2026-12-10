@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import type { SurveyDraft } from "@/lib/survey-editor";
 import { routes } from "@/lib/routes";
+import { CLOSING_MESSAGE_MAX } from "@/lib/limits";
 import { t } from "@/i18n";
 import { THEMES, THEME_IDS, type ThemeId } from "@/themes";
 
@@ -64,6 +65,7 @@ export function SurveyEditor({
   const [slug, setSlug] = useState(initial.slug);
   const [slugTouched, setSlugTouched] = useState(surveyId !== null);
   const [description, setDescription] = useState(initial.description);
+  const [closingMessage, setClosingMessage] = useState(initial.closingMessage);
   const [theme, setTheme] = useState<ThemeId>(initial.theme);
   const [questions, setQuestions] = useState<QuestionRow[]>(() =>
     initial.questions.length ? toRows(initial) : [blankQuestion()],
@@ -80,6 +82,7 @@ export function SurveyEditor({
       title,
       slug,
       description,
+      closingMessage,
       theme,
       questions: questions.map((q) => ({
         id: q.id,
@@ -148,6 +151,21 @@ export function SurveyEditor({
             placeholder={m.descriptionPlaceholder}
             onChange={(e) => setDescription(e.target.value)}
           />
+        </label>
+        <label className="block">
+          <span className="text-sm font-medium">{m.closingMessage}</span>
+          <textarea
+            className={input}
+            rows={4}
+            maxLength={CLOSING_MESSAGE_MAX}
+            value={closingMessage}
+            placeholder={m.closingMessagePlaceholder}
+            onChange={(e) => setClosingMessage(e.target.value)}
+          />
+          <span className="mt-1 flex justify-between gap-3 text-xs text-vb-muted">
+            <span>{m.closingMessageHint}</span>
+            <span className="tabular-nums">{m.charCount(closingMessage.length, CLOSING_MESSAGE_MAX)}</span>
+          </span>
         </label>
         <fieldset>
           <legend className="text-sm font-medium">{m.theme}</legend>

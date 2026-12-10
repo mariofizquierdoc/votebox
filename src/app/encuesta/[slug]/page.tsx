@@ -36,7 +36,13 @@ async function Survey({ params }: { params: PageProps<"/encuesta/[slug]">["param
   const questions = await getQuestions(survey.id);
   return (
     <ThemeFrame theme={survey.theme}>
-      <VoteForm slug={slug} title={survey.title} description={survey.description} questions={questions} />
+      <VoteForm
+        slug={slug}
+        title={survey.title}
+        description={survey.description}
+        closingMessage={survey.closingMessage}
+        questions={questions}
+      />
     </ThemeFrame>
   );
 }

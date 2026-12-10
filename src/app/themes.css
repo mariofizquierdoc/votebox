@@ -171,6 +171,17 @@
   font-size: 3rem;
 }
 
+/* Optional per-survey closing message under the thank-you line. Body font in --vb-text (contrast
+   already checked per theme); line breaks typed by the admin are kept. */
+.vb-closing {
+  color: var(--vb-text);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  max-width: 32rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 /* Sunset: a tennis ball on the tip of the progress bar. It rolls forward as the bar grows (one and a half
    turns across the whole bar) and back when going back. Drawn with gradients: lime felt plus the two
    white curved seams. */

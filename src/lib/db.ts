@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS surveys (
   slug           TEXT NOT NULL UNIQUE,
   title          TEXT NOT NULL,
   description    TEXT,
+  -- Optional text shown below the thank-you line after voting.
+  closing_message TEXT,
   status         TEXT NOT NULL DEFAULT 'draft'
                  CHECK (status IN ('draft', 'open', 'closed', 'archived')),
   results_public INTEGER NOT NULL DEFAULT 0,
@@ -69,6 +71,12 @@ const MIGRATIONS: ((db: DatabaseSync) => void)[] = [
   (db) => {
     if (!hasColumn(db, "surveys", "theme")) {
       db.exec("ALTER TABLE surveys ADD COLUMN theme TEXT NOT NULL DEFAULT 'medec'");
+    }
+  },
+  // 2: optional closing message on the thank-you screen
+  (db) => {
+    if (!hasColumn(db, "surveys", "closing_message")) {
+      db.exec("ALTER TABLE surveys ADD COLUMN closing_message TEXT");
     }
   },
 ];

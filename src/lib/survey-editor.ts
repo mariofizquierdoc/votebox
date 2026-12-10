@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { getDb, tx } from "./db";
 import { t } from "@/i18n";
 import { isThemeId, themeOrDefault, type ThemeId } from "@/themes";
+import { CLOSING_MESSAGE_MAX } from "./limits";
 
 const err = t.errors.editor;
 
@@ -14,6 +15,8 @@ export type SurveyDraft = {
   title: string;
   slug: string;
   description: string;
+  /** Shown below the thank-you line after voting. Text only, so editable after votes too. */
+  closingMessage: string;
   /** Visual only, so it can change even after votes (unlike the questions). */
   theme: ThemeId;
   questions: {
@@ -32,7 +35,7 @@ export async function getSurveyDraft(
 ): Promise<{ draft: SurveyDraft; responses: number } | null> {
   await connection();
   const db = getDb();
-  const s = db.prepare("SELECT slug, title, description, theme FROM surveys WHERE id = ?").get(id);
+  const s = db.prepare("SELECT slug, title, description, closing_message, theme FROM surveys WHERE id = ?").get(id);
   if (!s) return null;
   const rows = db
     .prepare(
@@ -55,6 +58,7 @@ export async function getSurveyDraft(
       title: String(s.title),
       slug: String(s.slug),
       description: s.description == null ? "" : String(s.description),
+      closingMessage: s.closing_message == null ? "" : String(s.closing_message),
       theme: themeOrDefault(s.theme),
       questions: [...questions.values()],
     },
@@ -69,6 +73,8 @@ function clean(input: SurveyDraft): SurveyDraft | string {
   if (!title) return err.titleRequired;
   if (!SLUG_PATTERN.test(slug)) return err.slugInvalid;
   if (!isThemeId(input.theme)) return err.themeInvalid;
+  const closingMessage = String(input.closingMessage ?? "").replace(/\r\n?/g, "\n").trim();
+  if (closingMessage.length > CLOSING_MESSAGE_MAX) return err.closingMessageTooLong(CLOSING_MESSAGE_MAX);
   if (!Array.isArray(input.questions) || input.questions.length === 0) return err.noQuestions;
 
   const questions: SurveyDraft["questions"] = [];
@@ -85,7 +91,14 @@ function clean(input: SurveyDraft): SurveyDraft | string {
     if (labels.size !== options.length) return err.duplicateOption(i + 1);
     questions.push({ id: q.id == null ? undefined : Number(q.id), text, options });
   }
-  return { title, slug, description: String(input.description ?? "").trim(), theme: input.theme, questions };
+  return {
+    title,
+    slug,
+    description: String(input.description ?? "").trim(),
+    closingMessage,
+    theme: input.theme,
+    questions,
+  };
 }
 
 export function saveSurvey(input: SurveyDraft, surveyId?: number): SaveResult {
@@ -105,14 +118,19 @@ export function saveSurvey(input: SurveyDraft, surveyId?: number): SaveResult {
       if (surveyId === undefined) {
         id = Number(
           db
-            .prepare("INSERT INTO surveys (slug, title, description, theme) VALUES (?, ?, ?, ?)")
-            .run(draft.slug, draft.title, draft.description || null, draft.theme).lastInsertRowid,
+            .prepare(
+              "INSERT INTO surveys (slug, title, description, closing_message, theme) VALUES (?, ?, ?, ?, ?)",
+            )
+            .run(draft.slug, draft.title, draft.description || null, draft.closingMessage || null, draft.theme)
+            .lastInsertRowid,
         );
       } else {
         id = surveyId;
         const res = db
-          .prepare("UPDATE surveys SET slug = ?, title = ?, description = ?, theme = ? WHERE id = ?")
-          .run(draft.slug, draft.title, draft.description || null, draft.theme, id);
+          .prepare(
+            "UPDATE surveys SET slug = ?, title = ?, description = ?, closing_message = ?, theme = ? WHERE id = ?",
+          )
+          .run(draft.slug, draft.title, draft.description || null, draft.closingMessage || null, draft.theme, id);
         if (res.changes === 0) throw new Invalid(t.errors.surveyNotFound);
       }
 

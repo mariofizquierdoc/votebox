@@ -11,6 +11,7 @@ const surveys = [
     slug: "premios-oficina",
     title: "Premios de la Oficina 2026",
     description: "Vota por tus compañeros. ¡Los resultados se revelan en la fiesta!",
+    closingMessage: "Los resultados se anuncian en la fiesta de fin de año.",
     theme: "medec",
     questions: ["¿Quién toma más café?", "¿Quién come más?", "¿Quién siempre llega tarde a las reuniones?"],
   },
@@ -18,6 +19,7 @@ const surveys = [
     slug: "sunset-match-point",
     title: "Match Point: Sunset Celebration",
     description: "Nos ganamos este momento. ¡Vota por los campeones del 2026!",
+    closingMessage: "¡Nos vemos en la fiesta!\nLos ganadores se anuncian al final de la noche.",
     theme: "sunset-match-point",
     questions: ["¿Quién fue el MVP del 2026?", "¿Quién se lleva el premio a mejor outfit?", "¿Quién será el alma de la fiesta?"],
   },
@@ -33,7 +35,7 @@ tx(db, () => {
   for (const [email, name] of voters) addVoter.run(email, name);
 
   const addSurvey = db.prepare(
-    "INSERT INTO surveys (slug, title, description, theme, status) VALUES (?, ?, ?, ?, 'open')",
+    "INSERT INTO surveys (slug, title, description, closing_message, theme, status) VALUES (?, ?, ?, ?, ?, 'open')",
   );
   const addQuestion = db.prepare("INSERT INTO questions (survey_id, text, position) VALUES (?, ?, ?)");
   const addOption = db.prepare("INSERT INTO options (question_id, label, position) VALUES (?, ?, ?)");
@@ -43,7 +45,13 @@ tx(db, () => {
       console.log(`Survey "${survey.slug}" already exists, skipping.`);
       continue;
     }
-    const { lastInsertRowid: surveyId } = addSurvey.run(survey.slug, survey.title, survey.description, survey.theme);
+    const { lastInsertRowid: surveyId } = addSurvey.run(
+      survey.slug,
+      survey.title,
+      survey.description,
+      survey.closingMessage,
+      survey.theme,
+    );
     survey.questions.forEach((text, qi) => {
       const { lastInsertRowid: questionId } = addQuestion.run(surveyId, text, qi);
       people.forEach((label, oi) => addOption.run(questionId, label, oi));

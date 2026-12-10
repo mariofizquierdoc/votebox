@@ -14,6 +14,8 @@ export type Survey = {
   slug: string;
   title: string;
   description: string | null;
+  /** Shown below the thank-you line after voting. */
+  closingMessage: string | null;
   status: SurveyStatus;
   resultsPublic: boolean;
   theme: ThemeId;
@@ -42,6 +44,7 @@ function toSurvey(row: Row): Survey {
     slug: String(row.slug),
     title: String(row.title),
     description: row.description == null ? null : String(row.description),
+    closingMessage: row.closing_message == null ? null : String(row.closing_message),
     status: row.status as SurveyStatus,
     resultsPublic: Number(row.results_public) === 1,
     theme: themeOrDefault(row.theme),
