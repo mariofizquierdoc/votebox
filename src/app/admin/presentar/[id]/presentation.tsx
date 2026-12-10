@@ -211,7 +211,14 @@ export function Presentation({
             <p className="text-[clamp(1rem,1.6vw,1.75rem)] text-vb-muted">{m.question(step.q + 1, questions.length)}</p>
             <h1 className="vb-heading vb-present-question mt-[3vh]">{questions[step.q].text}</h1>
             {questions[step.q].description && (
-              <p className="vb-question-desc mx-auto mt-[4vh] max-w-[70vw] text-[clamp(1.1rem,2vw,2.25rem)]">
+              // Long descriptions (up to 500 chars) get a smaller size so they still fit a 720p screen.
+              <p
+                className={`vb-question-desc mx-auto mt-[4vh] max-w-[70vw] ${
+                  questions[step.q].description!.length > 220
+                    ? "text-[clamp(1rem,1.5vw,1.75rem)]"
+                    : "text-[clamp(1.1rem,2vw,2.25rem)]"
+                }`}
+              >
                 {questions[step.q].description}
               </p>
             )}
@@ -231,7 +238,10 @@ export function Presentation({
             ) : (
               <ul
                 className="mx-auto mt-[5vh] flex w-full max-w-[85vw] flex-1 flex-col justify-center gap-[0.45em]"
-                style={{ fontSize: `clamp(0.9rem, min(2.6vw, ${34 / current.rows.length}vh), 3rem)` }}
+                // A winner row is about 2.5 rows tall (name line + bar line), so it counts for more.
+                style={{
+                  fontSize: `clamp(0.9rem, min(2.6vw, ${34 / (current.rows.length + 1.5 * winnerCount(current))}vh), 3rem)`,
+                }}
               >
                 {current.rows.map((r) => {
                   const shown = r.group < revealed;
@@ -239,16 +249,27 @@ export function Presentation({
                   return (
                     <li
                       key={r.id}
-                      className={`grid grid-cols-[minmax(0,28%)_1fr_4.5em] items-center gap-[0.6em] transition-[opacity,transform] duration-500 ${
+                      className={`grid grid-cols-[minmax(0,40%)_1fr_4.5em] items-center gap-x-[0.6em] transition-[opacity,transform] duration-500 ${
                         shown ? "opacity-100" : "opacity-0"
                       } ${crowned ? "vb-present-winner-row" : ""}`}
                     >
-                      <span
-                        className={`truncate text-right ${crowned ? "vb-present-winner font-bold" : "text-vb-text"}`}
-                      >
-                        {crowned && "🏆 "}
-                        {r.label}
-                      </span>
+                      {/* Winners get their name on its own line, centered above the bar: room for long names
+                          and the Sunset script's swashes. Based on r.winner (not crowned) so the space is
+                          reserved while the row is still hidden and nothing moves when it appears. */}
+                      {r.winner ? (
+                        <>
+                          {/* Always in the winner style: the row is invisible until it's crowned, and a style
+                              switch would change its height. */}
+                          <span className="vb-present-winner-name vb-present-winner col-span-3 text-center font-bold">
+                            🏆 {r.label}
+                          </span>
+                          <span aria-hidden="true" />
+                        </>
+                      ) : (
+                        <span className="line-clamp-2 text-right leading-tight text-vb-text [overflow-wrap:anywhere]">
+                          {r.label}
+                        </span>
+                      )}
                       <span className="h-[0.9em] overflow-hidden rounded-full bg-vb-bar-track">
                         <span
                           className={`block h-full rounded-full transition-[width] ease-out motion-safe:duration-1000 ${
@@ -306,6 +327,10 @@ export function Presentation({
       <Confetti fire={celebrate ? index : 0} />
     </div>
   );
+}
+
+function winnerCount(r: Ranked): number {
+  return r.rows.filter((row) => row.winner).length;
 }
 
 function wallColumns(n: number): number {
