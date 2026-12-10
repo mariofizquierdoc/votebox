@@ -153,6 +153,8 @@ Survey editor (create/edit/delete): one save per edit; new surveys start as draf
 questions/options can't be added or removed (text edits and reordering still allowed). "Fill with people" uses
 the voter list as options (this covers the reusable option list idea).
 Per-survey themes (MEDEC, Match Point Sunset) on branch `feat/survey-themes`.
+Admin survey page shows the full voting and results links (site address taken from the admin's browser, so
+nothing to configure) with a "Copiar enlace" button each (2026-12-10).
 
 ## Next steps
 1. Presentation mode for results (full screen, one question at a time, racing bars, winner reveal).

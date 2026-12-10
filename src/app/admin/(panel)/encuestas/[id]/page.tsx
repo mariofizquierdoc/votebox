@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getResults, getSurveyById, getVoterStatus, type SurveyStatus } from "@/lib/data";
 import { changeStatus, deleteSurveyAction, resetVote, toggleResultsPublic } from "../../../actions";
 import { ConfirmButton } from "../../confirm-button";
+import { CopyLink } from "../../copy-link";
 import { StatusBadge, ThemeBadge } from "../../status-badge";
 import { routes } from "@/lib/routes";
 import { formatNumber, formatPercent, t } from "@/i18n";
@@ -46,9 +47,18 @@ async function SurveyAdmin({ params }: { params: PageProps<"/admin/encuestas/[id
           <StatusBadge status={survey.status} />
           <ThemeBadge theme={survey.theme} />
         </div>
-        <p className="mt-1 text-sm text-vb-muted">
-          {m.votingLink} <code>{routes.vote(survey.slug)}</code> · {m.resultsLink} <code>{routes.results(survey.slug)}</code>
-        </p>
+        <div className="mt-4 max-w-3xl space-y-3">
+          <CopyLink
+            label={m.votingLink}
+            path={routes.vote(survey.slug)}
+            note={survey.status === "draft" ? m.draftLinkNote : undefined}
+          />
+          <CopyLink
+            label={m.resultsLink}
+            path={routes.results(survey.slug)}
+            note={survey.resultsPublic ? undefined : m.privateResultsNote}
+          />
+        </div>
         <div className="mt-4 flex flex-wrap gap-2">
           {NEXT_STATUS[survey.status]?.map((s) => (
             <form key={s.to} action={changeStatus.bind(null, survey.id, s.to)}>
