@@ -100,6 +100,10 @@ export const es = {
       linkWarning: "Si lo cambias, dejarán de funcionar los enlaces que ya compartiste.",
       description: "Descripción (opcional)",
       descriptionPlaceholder: "Se muestra a los votantes debajo del título.",
+      closingMessage: "Mensaje final (opcional)",
+      closingMessageHint: "Se muestra debajo de «¡Gracias por tu participación!» al terminar de votar.",
+      closingMessagePlaceholder: "¡Los resultados se revelan en la fiesta!",
+      charCount: (n: number, max: number) => `${n}/${max}`,
       theme: "Tema",
       themeHint: "Cambia los colores y tipografías que ven los votantes y la página de resultados. Se puede cambiar en cualquier momento.",
       questions: "Preguntas",
@@ -151,6 +155,7 @@ export const es = {
       tooFewOptions: (i: number) => `La pregunta ${i} necesita al menos dos opciones.`,
       duplicateOption: (i: number) => `La pregunta ${i} tiene la misma opción dos veces.`,
       themeInvalid: "Elige un tema válido.",
+      closingMessageTooLong: (max: number) => `El mensaje final no puede tener más de ${max} caracteres.`,
       slugTaken: (slug: string) => `El enlace "${slug}" ya lo usa otra encuesta.`,
       changedElsewhere: "La encuesta cambió en otra pestaña o ventana. Recarga la página.",
       lockedQuestions:

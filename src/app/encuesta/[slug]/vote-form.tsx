@@ -7,7 +7,8 @@ import { fieldValidity } from "@/i18n/validation";
 import { SurveyTitle } from "../survey-title";
 import { checkEmailAction, submitVoteAction } from "./actions";
 
-// One card at a time: email card → one card per question → "¡Gracias por tu participación!".
+// One card at a time: email card → one card per question → "¡Gracias por tu participación!",
+// plus the survey's optional closing message below it.
 // Tapping an option slides to the next question; tapping one on the last question records the vote.
 // Voters are never shown results or links afterwards.
 
@@ -24,11 +25,13 @@ export function VoteForm({
   slug,
   title,
   description,
+  closingMessage,
   questions,
 }: {
   slug: string;
   title: string;
   description: string | null;
+  closingMessage: string | null;
   questions: Question[];
 }) {
   const [step, setStep] = useState<Step>("email");
@@ -101,8 +104,9 @@ export function VoteForm({
 
   if (phase === "done") {
     return (
-      <div className="card-in-forward flex min-h-[60vh] items-center justify-center">
+      <div className="card-in-forward flex min-h-[60vh] flex-col items-center justify-center">
         <p className="vb-thanks text-center">{t.vote.thanks}</p>
+        {closingMessage && <p className="vb-closing mt-4 text-center">{closingMessage}</p>}
       </div>
     );
   }

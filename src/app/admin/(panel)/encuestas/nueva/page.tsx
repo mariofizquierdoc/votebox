@@ -21,7 +21,7 @@ async function NewSurvey() {
   return (
     <SurveyEditor
       surveyId={null}
-      initial={{ title: "", slug: "", description: "", theme: DEFAULT_THEME, questions: [] }}
+      initial={{ title: "", slug: "", description: "", closingMessage: "", theme: DEFAULT_THEME, questions: [] }}
       locked={false}
       people={await peopleNames()}
     />
